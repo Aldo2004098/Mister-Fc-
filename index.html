@@ -514,6 +514,7 @@ function ensureDefaults(){
   if(!S.champs)S.champs=[];
   if(!S.startYM){var dt=new Date(),tot=dt.getFullYear()*12+dt.getMonth()-((S.season||1)-1);S.startYM=[Math.floor(tot/12),tot%12]}
   AUTO=S.auto!==false;
+  if(!S.free)S.free=genMarket();
   if(!S.cups)makeCups();
   if(S.cupStage==null)S.cupStage=0;
   if(S.cupLeg==null)S.cupLeg=0;
@@ -557,12 +558,18 @@ async function login(){
     }
     var u=r.data.user;
     ACC={id:u.id,email:email,owner:(await sha(email))===OWNER};
-    var g=await c.from("games").select("state").eq("user_id",u.id).maybeSingle();
+    var g=await c.from("games").select("state,bonus").eq("user_id",u.id).maybeSingle();
     if(g.error)throw g.error;
     var st=(g.data&&g.data.state)?JSON.parse(g.data.state):null;
     S=(st&&st.v===2)?st:null;
     if(S){ensureDefaults();S.tab="home";if(!S.vk)S.vk=myKey()}
     else if(st){toast("Seu jogo antigo não é compatível com a nova versão. Escolha um time para começar.")}
+    if(S&&g.data&&g.data.bonus>0){
+      var bon=g.data.bonus;S.money+=bon;addLog("Bônus do administrador",bon);
+      toast("Você recebeu "+brl(bon)+" do administrador.");
+      c.from("games").update({bonus:0}).eq("user_id",u.id).then(function(){});
+      pushRemote();
+    }
     render();window.scrollTo(0,0);
   }catch(e){toast("Erro ao entrar. Tente de novo.")}
 }
@@ -758,7 +765,7 @@ function playLeague(){
   S.ph=(S.ph||[]).concat([leagueTable(k0).findIndex(function(x){return x.id===me})+1]);
   S.mh=(S.mh||[]).concat([S.money]);
   if(S.round>=30)S.final=computeFinal();
-  S.market=genMarket();
+  S.market=genMarket();S.free=genMarket();
   var evs=mine.r.evs.slice().sort(function(a,b){return a.m-b.m});
   var sum=[];
   if(fixed)sum.push("Escalação ajustada automaticamente.");
@@ -911,7 +918,7 @@ function newSeason(){
     p.ovr=clamp(p.ovr+d+trained,38,90);p.en=100;p.inj=0;p.g=0;
   });
   S.season++;S.round=0;S.res={};S.ph=[];S.final=null;S.vk=myKey();
-  autoXI();S.market=genMarket();save();render();window.scrollTo(0,0);
+  autoXI();S.market=genMarket();S.free=genMarket();save();render();window.scrollTo(0,0);
 }
 
 /* ---------- mercado ---------- */
@@ -1089,7 +1096,7 @@ function newGame(tid,coach,email){
   resetTables();
   S.sq=mkSquad(rt[tid]);
   S.rt[tid]=rating(S.sq);
-  autoXI();S.market=genMarket();save();render();window.scrollTo(0,0);
+  autoXI();S.market=genMarket();S.free=genMarket();save();render();window.scrollTo(0,0);
 }
 
 /* ---------- telas ---------- */
@@ -1136,7 +1143,7 @@ function headerHTML(){
 }
 function drawerHTML(){
   if(!MENU||!S)return "";
-  var tabs=[["home","Início"],["painel","Painel"],["liga","Ligas"],["ranking","Ranking"],["squad","Elenco"],["market","Mercado"],["club","Clube"]];
+  var tabs=[["home","Início"],["painel","Painel"],["liga","Ligas"],["ranking","Ranking"],["squad","Elenco"],["market","Mercado"],["free","Livres"],["club","Clube"]];
   if(S.admin&&isOwner())tabs.push(["admin","Admin"]);
   var me=T(S.me);
   return '<div class="scrim" data-act="menu"></div><aside class="drawer" aria-label="Menu">'+
@@ -1238,6 +1245,26 @@ function painelHTML(){
   var sc=top.length?'<div class="card"><h3>Seus artilheiros</h3>'+top.map(function(p){return '<div class="kv"><span>'+esc(p.name)+' <small>'+p.pos+'</small></span><b>'+p.g+'</b></div>'}).join("")+'</div>':'<div class="card"><h3>Seus artilheiros</h3><p class="note">Nenhum gol marcado ainda.</p></div>';
   return head+lineCard("Posição na liga por rodada",S.ph||[],"pos")+lineCard("Caixa por rodada",S.mh||[],"money")+sc;
 }
+function freeHTML(){
+  var rows=(S.free||[]).map(function(p){
+    return '<div class="kv" style="align-items:center"><span><b>'+esc(p.name)+'</b> <small>'+p.pos+' · ovr '+p.ovr+' · '+p.age+' anos</small></span><button class="mini" data-act="buyfree" data-id="'+p.id+'">'+brl(p.price)+'</button></div>';
+  }).join("");
+  return '<div class="card"><h2>Livres</h2><p class="note">Jogadores sem contrato, para contratar direto. A lista troca a cada rodada.</p>'+(rows||'<p class="note">Nenhum jogador livre no momento.</p>')+'</div>';
+}
+var ADMT=null;
+function loadTeams(c){
+  return c.from("games").select("user_id,state,bonus").then(function(r){
+    if(r.error)throw r.error;
+    ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
+  });
+}
+function adminTeamsHTML(){
+  if(!ADMT)return '<button class="mini" data-act="adm-teams">Carregar times</button>';
+  if(!ADMT.length)return '<p class="note">Nenhum time encontrado.</p>';
+  return ADMT.map(function(t){
+    return '<div class="kv" style="align-items:center"><span><b>'+esc(t.name)+'</b> <small>Caixa '+brl(t.money)+' · bônus pendente '+brl(t.bonus)+'</small></span><span class="rowx"><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="1000000">+R$ 1 mi</button><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="10000000">+R$ 10 mi</button></span></div>';
+  }).join("");
+}
 function marketHTML(){
   var rows=S.market.map(function(p){
     return '<div class="mk"><span class="pos '+p.pos+'">'+p.pos+'</span><span class="nm"><b>'+esc(p.name)+'</b><small>'+p.age+' anos · salário '+brl(wage(p))+'</small></span><span class="ovr">'+p.ovr+'</span>'+
@@ -1279,6 +1306,7 @@ function adminHTML(){
     '<input class="inp n" id="adm-age" type="number" value="24" min="16" max="40" title="Idade">'+
     '<button class="btn" data-act="adm-add">Criar jogador</button></div></div>'+
     '<div class="card"><h3>Elenco ('+TT.length+')</h3><div class="rowx" style="margin-bottom:8px"><button class="mini" data-act="adm-rest">Zerar energia e lesões</button></div>'+rows+'</div>'+
+    '<div class="card"><h3>Dar dinheiro a um time</h3><p class="note">O valor entra no caixa do time quando o jogador entrar de novo.</p>'+adminTeamsHTML()+'</div>'+
     '<button class="btn ghost block" data-act="adm-off">Desativar modo admin</button>';
 }
 function structHTML(){
@@ -1322,7 +1350,7 @@ function render(){
   var app=$("#app");
   if(!S){app.innerHTML=startHTML();return}
   if(S.infinite&&isOwner()&&S.money<1e12)S.money=1e12;
-  var views={home:homeHTML,painel:painelHTML,liga:ligaHTML,ranking:rankingPageHTML,squad:squadHTML,market:marketHTML,club:clubHTML,admin:adminHTML};
+  var views={home:homeHTML,painel:painelHTML,liga:ligaHTML,ranking:rankingPageHTML,squad:squadHTML,market:marketHTML,free:freeHTML,club:clubHTML,admin:adminHTML};
   var fn=views[S.tab]||homeHTML;
   if(S.tab==="admin"&&!isOwner())fn=homeHTML;
   app.innerHTML=headerHTML()+'<main class="wrap">'+fn()+'</main>'+drawerHTML();
@@ -1407,6 +1435,31 @@ function act(a,el){
     S.sq=S.sq.filter(function(x){return x.id!==id});
     S.lineup=S.lineup.filter(function(x){return x!==id});
     S.money+=pr;addLog("Venda de "+q.name,pr);conf=null;save();render();toast(q.name+" vendido por "+brl(pr)+".");return;
+  }
+  if(a==="buyfree"){
+    var uid0=el.getAttribute("data-id");var f=(S.free||[]).find(function(x){return x.id===+uid0});if(!f)return;
+    if(S.sq.length>=22){toast("Elenco cheio (22). Venda alguém antes.");return}
+    if(S.money<f.price){toast("Caixa insuficiente.");return}
+    S.money-=f.price;addLog("Contratação livre de "+f.name,-f.price);
+    var nf={id:f.id,name:f.name,pos:f.pos,ovr:f.ovr,age:f.age,en:100,inj:0,g:0};
+    S.sq.push(nf);S.free=S.free.filter(function(x){return x.id!==f.id});
+    if(S.lineup.length<11)S.lineup.push(nf.id);
+    save();render();return;
+  }
+  if(a==="adm-teams"){
+    var c1=getSb();if(!c1)return;
+    loadTeams(c1).then(function(){render()}).catch(function(){toast("Não consegui carregar os times.")});return;
+  }
+  if(a==="adm-give"){
+    var c2=getSb(),uid=el.getAttribute("data-uid"),amt=+el.getAttribute("data-d");if(!c2)return;
+    c2.from("games").select("bonus").eq("user_id",uid).maybeSingle().then(function(r){
+      if(r.error)throw r.error;
+      return c2.from("games").update({bonus:((r.data&&r.data.bonus)||0)+amt}).eq("user_id",uid);
+    }).then(function(r){
+      if(r.error)throw r.error;
+      toast("Bônus de "+brl(amt)+" enviado.");
+      return loadTeams(c2);
+    }).then(function(){render()}).catch(function(){toast("Não consegui enviar o bônus.")});return;
   }
   if(a==="buy"){
     var p2=S.market.find(function(x){return x.id===id});if(!p2)return;
