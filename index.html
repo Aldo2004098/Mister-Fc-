@@ -513,7 +513,7 @@ function ensureDefaults(){
   if(!S.jr)S.jr=[];
   if(!S.champs)S.champs=[];
   if(!S.startYM){var dt=new Date(),tot=dt.getFullYear()*12+dt.getMonth()-((S.season||1)-1);S.startYM=[Math.floor(tot/12),tot%12]}
-  AUTO=!!S.auto;
+  AUTO=S.auto!==false;
   if(!S.cups)makeCups();
   if(S.cupStage==null)S.cupStage=0;
   if(S.cupLeg==null)S.cupLeg=0;
@@ -836,7 +836,7 @@ function paintMatch(){
     '<div class="stadhost"></div><div class="feed"><div class="wrap">'+(feed||'<div class="ev"><span class="m">0\'</span><span>Bola rolando!</span></div>')+res+'</div></div>'+
     '<div class="wrap"><div class="ctl">'+
       (MV.done?'<button class="btn gold" data-act="mclose">Continuar</button>':
-        '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>500?1:4)+'</button><button class="btn" data-act="mskip">Pular</button>')+
+        '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>500?1:4)+'</button>')+
     '</div></div>';
   mountStadium();
 }
@@ -1018,7 +1018,7 @@ function cupCardHTML(){
   if(S.cups[uc].ids.indexOf(S.me)<0)return '<p class="note">Seu time foi eliminado da copa nacional.</p>';
   if(!cupReady())return '<p class="note">A copa nacional começa após a rodada '+CUP_DAYS[S.cupStage]+'.</p>';
   return '<div class="card"><h3>Copa nacional · '+CUP_NAMES[S.cupStage]+' · '+(S.cupLeg?'Volta':'Ida')+' · 09:00</h3><p class="note">Seu time ainda está na copa. Você pode assistir ao jogo da copa sozinho.</p>'+
-    '<button class="btn block" data-act="playcup">Jogar jogo da copa</button></div>';
+    '<p class="note">A copa acontece sozinha às 09:00.</p></div>';
 }
 function cupHTML(){
   if(!S.cups)return "";
@@ -1162,7 +1162,7 @@ function homeHTML(){
     cmpHTML(rM,rO)+'</div>'+
     '<div class="card"><h3>Tática</h3><div class="seg">'+["def","eq","atq"].map(function(x){return '<button data-act="tac" data-k="'+x+'" class="'+(S.tac===x?"on":"")+'">'+TACN[x]+'</button>'}).join("")+'</div>'+
     '<p class="note" style="margin:10px 0 0">Titulares: '+xi.length+'/11 · Formação '+fStr(xi)+'. '+(S.tac==="def"?"Fecha a defesa, ataca menos.":S.tac==="atq"?"Joga aberto, arrisca atrás.":"Sem riscos extras.")+'</p>'+warn+'</div>'+
-    cupCardHTML()+'<button class="btn gold block" data-act="play">Jogar rodada '+(S.round+1)+'</button>'+
+    cupCardHTML()+'<p class="note">A rodada acontece sozinha às 21:00.</p>'+
     '<button class="btn ghost block" style="margin-top:8px" data-act="auto">Automático: '+(AUTO?"ligado":"desligado")+'</button>'+
     (AUTO?'<p class="note" style="margin:6px 0 0">Automático joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'')+last;
 }
