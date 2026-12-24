@@ -1258,12 +1258,19 @@ function loadTeams(c){
     ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
   });
 }
+function admTeamsListHTML(q){
+  var f=(q||"").trim().toLowerCase();
+  var list=(ADMT||[]).filter(function(t){return !f||t.name.toLowerCase().indexOf(f)>=0});
+  if(!list.length)return '<p class="note">'+(ADMT&&ADMT.length?"Nenhum time com esse nome.":"Nenhum time encontrado.")+'</p>';
+  return list.map(function(t){
+    return '<div class="kv" style="align-items:center"><span><b>'+esc(t.name)+'</b> <small>Caixa '+brl(t.money)+' · bônus pendente '+brl(t.bonus)+'</small></span><span class="rowx"><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="1000000">+1 mi</button><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="10000000">+10 mi</button><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="0">Valor</button></span></div>';
+  }).join("");
+}
 function adminTeamsHTML(){
   if(!ADMT)return '<button class="mini" data-act="adm-teams">Carregar times</button>';
-  if(!ADMT.length)return '<p class="note">Nenhum time encontrado.</p>';
-  return ADMT.map(function(t){
-    return '<div class="kv" style="align-items:center"><span><b>'+esc(t.name)+'</b> <small>Caixa '+brl(t.money)+' · bônus pendente '+brl(t.bonus)+'</small></span><span class="rowx"><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="1000000">+R$ 1 mi</button><button class="mini" data-act="adm-give" data-uid="'+t.uid+'" data-d="10000000">+R$ 10 mi</button></span></div>';
-  }).join("");
+  return '<input class="inp" id="adm-tsearch" type="search" placeholder="Buscar time pelo nome" style="width:100%;margin-bottom:8px" aria-label="Buscar time">'+
+    '<div class="rowx" style="margin-bottom:8px"><input class="inp" id="adm-tamt" type="number" placeholder="Valor (R$)" aria-label="Valor"></div>'+
+    '<div id="adm-tlist">'+admTeamsListHTML("")+'</div>';
 }
 function marketHTML(){
   var rows=S.market.map(function(p){
@@ -1451,7 +1458,8 @@ function act(a,el){
     loadTeams(c1).then(function(){render()}).catch(function(){toast("Não consegui carregar os times.")});return;
   }
   if(a==="adm-give"){
-    var c2=getSb(),uid=el.getAttribute("data-uid"),amt=+el.getAttribute("data-d");if(!c2)return;
+    var c2=getSb(),uid=el.getAttribute("data-uid"),amt=+el.getAttribute("data-d")||Math.round(+(($("#adm-tamt")||{}).value||0));if(!c2)return;
+    if(!amt){toast("Digite um valor para dar.");return}
     c2.from("games").select("bonus").eq("user_id",uid).maybeSingle().then(function(r){
       if(r.error)throw r.error;
       return c2.from("games").update({bonus:((r.data&&r.data.bonus)||0)+amt}).eq("user_id",uid);
@@ -1492,6 +1500,7 @@ document.addEventListener("change",function(e){
   if(m){CLUB[m]=e.target.value;render()}
 });
 document.addEventListener("input",function(e){
+  if(e.target.id==="adm-tsearch"){var tl=document.getElementById("adm-tlist");if(tl)tl.innerHTML=admTeamsListHTML(e.target.value);return}
   if(e.target.id==="champq"){var cl=document.getElementById("champlist");if(cl)cl.innerHTML=champsListHTML(e.target.value);return}
   if(e.target.id==="cname")CLUB.name=e.target.value;
 });
