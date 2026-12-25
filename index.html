@@ -492,10 +492,13 @@ function crestSVG(cr,badges){
   var outline=isC?'<circle cx="30" cy="30" r="26" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>':'<path d="'+SHIELD+'" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>';
   var inner=isC?'<circle cx="30" cy="30" r="22" fill="none" stroke="'+cr.c3+'" stroke-width="1" opacity=".7"/>':'<path d="M10 10H50V31C50 43 40 50 30 54C20 50 10 43 10 31Z" fill="none" stroke="'+cr.c3+'" stroke-width="1" opacity=".7"/>';
   var bd=badges||{},st=starsHTML(bd),vb=st.svg?st.vb:"0 0 60 60",stars=st.svg;
+  var rim='<g fill="none" stroke="#0b0b0b" stroke-width="5">'+(isC?'<circle cx="30" cy="30" r="26"/>':'<path d="'+SHIELD+'"/>')+'</g>';
   return '<svg viewBox="'+vb+'" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="'+id+'">'+clip+'</clipPath>'+
-    '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>'+
-    '<g clip-path="url(#'+id+')"><rect width="60" height="60" fill="'+cr.c1+'"/>'+layoutSVG(cr.ly,cr.c2)+'<rect width="60" height="60" fill="url(#'+id+'g)"/></g>'+
-    inner+outline+emblemSVG(cr.em,cr.c3)+stars+'</svg>';
+    '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'+
+    '<filter id="'+id+'f" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".5"/></filter></defs>'+
+    '<g filter="url(#'+id+'f)">'+
+    '<g clip-path="url(#'+id+')"><rect width="60" height="60" fill="'+cr.c1+'"/>'+layoutSVG(cr.ly,cr.c2)+'<rect width="60" height="60" fill="url(#'+id+'g)"/><ellipse cx="30" cy="12" rx="20" ry="7" fill="#fff" opacity=".16"/></g>'+
+    rim+inner+outline+emblemSVG(cr.em,cr.c3)+stars+'</g></svg>';
 }
 function starSVG(cx,cy,r,fill){
   var p=[];for(var i=0;i<10;i++){var rr=i%2?r*0.42:r,a=-Math.PI/2+i*Math.PI/5;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1))}
