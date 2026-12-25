@@ -737,15 +737,15 @@ function friendlyPlay(){
     if(id===S.me)return {name:tname(id),xi:S.lineup.map(function(x){return S.sq.find(function(q){return q.id===x})}).filter(Boolean),tac:S.tac};
     return {name:tname(id),xi:oppXI(S.rt[id]),tac:pick(["eq","eq","def","atq"])};
   };
-  var r=sim(side(hid),side(aid),false);
+  var r=sim(side(hid),side(aid),true);
   afterUser(S.lineup.slice());
-  var gate=0;
-  if(home){var mg=matchGate(S.rt[S.me],S.me);gate=mg.gate;S.money+=gate}
+  var mg=matchGate(S.rt[hid],hid),gate=home?mg.gate:0;
+  if(home)S.money+=gate;
   var txt="Amistoso "+(home?"em casa":"fora")+": "+tname(hid)+" "+r.g[0]+" x "+r.g[1]+" "+tname(aid);
   addLog(txt,gate);
   f.n++;
   save();render();
-  toast(txt);
+  openMatch({evs:r.evs,hn:tname(hid),an:tname(aid),hi:hid,ai:aid,hg:r.g[0],ag:r.g[1],gate:gate,att:mg.att,price:mg.price,host:hid,tag:"Amistoso · 21:00 de hoje",sum:home?["Bilheteria: <b>"+brl(gate)+"</b>."]:[]});
 }
 function saleRound(){
   if(!S.sale||!S.sale.length)return;
