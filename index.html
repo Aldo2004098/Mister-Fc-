@@ -745,7 +745,7 @@ function friendlyPlay(){
   addLog(txt,gate);
   f.n++;
   save();render();
-  openMatch({evs:r.evs,hn:tname(hid),an:tname(aid),hi:hid,ai:aid,hg:r.g[0],ag:r.g[1],gate:gate,att:mg.att,price:mg.price,host:hid,tag:"Amistoso · 21:00 de hoje",sum:home?["Bilheteria: <b>"+brl(gate)+"</b>."]:[]});
+  openMatch({evs:r.evs,hn:tname(hid),an:tname(aid),hi:hid,ai:aid,hg:r.g[0],ag:r.g[1],gate:gate,att:mg.att,price:mg.price,host:hid,tag:"Amistoso · "+(function(){var d=new Date();return (d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()})(),sum:home?["Bilheteria: <b>"+brl(gate)+"</b>."]:[]});
 }
 function saleRound(){
   if(!S.sale||!S.sale.length)return;
