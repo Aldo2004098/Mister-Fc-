@@ -706,8 +706,12 @@ function rating(sq){var xi=bestXI(sq,[4,4,2]);return Math.round(xi.reduce(functi
 
 /* ---------- ligas ---------- */
 function myKey(){var ks=Object.keys(S.mem);for(var i=0;i<ks.length;i++)if(S.mem[ks[i]].indexOf(S.me)>=0)return ks[i];return "0-1"}
+function memOf(k){return isEU(k)?S.eu.mem[k]:S.mem[k]}
+function tbOf(k){return isEU(k)?S.eu.tb[k]:S.tb[k]}
+function resOf(k){return isEU(k)?S.eu.res[k]:S.res[k]}
+function roundOf(k){return isEU(k)?S.eu.r:S.round}
 function leagueTable(key){
-  var m=S.mem[key],tb=S.tb[key];
+  var m=memOf(key),tb=tbOf(key);
   return m.map(function(id,i){return {id:id,i:i,r:tb[i]}}).sort(function(a,b){return (b.r[0]-a.r[0])||((b.r[5]-b.r[6])-(a.r[5]-a.r[6]))||(b.r[5]-a.r[5])||(a.id-b.id)});
 }
 function resetTables(){
@@ -1463,7 +1467,7 @@ function profileHTML(){
   var t=T(TP);
   if(!t){TP=null;return ligaHTML()}
   var k=t.lg,tab=leagueTable(k),n=tab.findIndex(function(x){return x.id===TP}),row=tab[n],r=row?row.r:[0,0,0,0,0,0,0];
-  var g=(S.res[k]||[]).find(function(m){return m[0]===TP||m[1]===TP});
+  var g=(resOf(k)||[]).find(function(m){return m[0]===TP||m[1]===TP});
   var lastTxt=g?'<div class="fx '+(TP===S.me?"me":"")+'"><span>'+esc(tname(g[0]))+'</span><b>'+g[2]+' x '+g[3]+'</b><span>'+esc(tname(g[1]))+'</span></div>':'<p class="note">Não jogou na última rodada.</p>';
   return '<div class="card tcard"><button class="mini" data-act="tback">← Voltar à liga</button>'+
     '<div class="pvhead"><div class="crestcol"><span class="crestbig">'+crestSVG(t.cr,badgesOf(TP))+'</span>'+titleTags(TP)+'</div><div><h2 style="margin:0">'+flagOf(TP)+esc(tname(TP))+'</h2><small>'+esc(leagueName(k))+' · '+(n+1)+'º lugar</small>'+(TP===S.me?(S.pres?'<br><small>Presidente: '+esc(S.pres)+'</small>':''):(realOf(TP)&&realOf(TP).pres?'<br><small>Presidente: '+esc(realOf(TP).pres)+'</small>':''))+'</div></div>'+
@@ -1475,9 +1479,9 @@ function profileHTML(){
 function ligaHTML(){
   if(TP!==null)return profileHTML();
   var k=S.vk||myKey(),p=k.split("-");
-  var opts=COUNTRIES.map(function(c,i){return '<option value="'+i+'"'+(i===+p[0]?" selected":"")+'>'+esc(c)+'</option>'}).join("");
+  var opts=ALL_COUNTRIES.map(function(c,i){return '<option value="'+i+'"'+(i===+p[0]?" selected":"")+'>'+esc(c)+'</option>'}).join("");
   var divs=[1,2,3,4,5].map(function(d){return '<option value="'+d+'"'+(d===+p[1]?" selected":"")+'>'+d+'ª Divisão</option>'}).join("");
-  var last=(S.res[k]||[]),next=S.round<30?SCHED[S.round].map(function(pp){var m=S.mem[k];return [m[pp[0]],m[pp[1]]]}):[];
+  var last=(resOf(k)||[]),rd=roundOf(k),next=rd<30?SCHED[rd].map(function(pp){var m=memOf(k);return [m[pp[0]],m[pp[1]]]}):[];
   var lastHTML=last.length?last.map(function(r){return '<div class="fx '+(r[0]===S.me||r[1]===S.me?"me":"")+'"><span>'+esc(tname(r[0]))+'</span><b>'+r[2]+' x '+r[3]+'</b><span>'+esc(tname(r[1]))+'</span></div>'}).join(""):'<p class="note">Nenhuma rodada jogada ainda.</p>';
   var nextHTML=next.length?next.map(function(r){return '<div class="fx '+(r[0]===S.me||r[1]===S.me?"me":"")+'"><span>'+esc(tname(r[0]))+'</span><b>x</b><span>'+esc(tname(r[1]))+'</span></div>'}).join(""):'<p class="note">Temporada encerrada.</p>';
   var ligaCard='<div class="card lgcard"><div class="lgtop"><span class="flagbig">'+(FLAG_BY_NAME[ALL_COUNTRIES[+p[0]]]||"")+'</span><div><small>Campeonato</small><b>'+esc(leagueName(k).replace("Liga ",""))+'</b><small>Temporada '+S.season+'</small></div></div>'+
@@ -1485,7 +1489,7 @@ function ligaHTML(){
   return ligaCard+'<div class="card"><h3>Escolha a liga</h3><div class="lgbar"><select id="lgc" aria-label="País">'+opts+'</select><select id="lgd" aria-label="Divisão">'+divs+'</select></div></div>'+
     champsHTML()+rankingHTML()+cupHTML()+tableCard(k)+
     '<div class="card"><h3>Última rodada</h3>'+lastHTML+'</div>'+
-    '<div class="card"><h3>Próxima rodada · 21:00</h3>'+nextHTML+'</div>'+euLeaguesHTML();
+    '<div class="card"><h3>Próxima rodada · 21:00</h3>'+nextHTML+'</div>';
 }
 function euLeaguesHTML(){
   if(!S.eu||!S.eu.mem)return '';
