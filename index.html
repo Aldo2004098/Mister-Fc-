@@ -362,6 +362,12 @@ body{background:var(--bg);padding-bottom:76px}
 .lglist{max-height:260px;overflow-y:auto;margin-top:8px;display:grid;gap:6px}
 .lgitem{text-align:left;border:1px solid var(--line);background:var(--surface2);color:#fff;border-radius:8px;padding:9px 10px;font:600 .9rem var(--body);cursor:pointer}
 .lgitem.on{background:#d9382c;border-color:#d9382c}
+
+.shapegal{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.shapebtn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:6px 4px;cursor:pointer;display:grid;justify-items:center;gap:2px;color:var(--ink);min-width:0}
+.shapebtn svg{width:100%;height:auto;max-width:56px}
+.shapebtn small{font-size:.64rem;color:var(--muted);text-align:center;line-height:1.1}
+.shapebtn.on{border-color:#d9382c;box-shadow:0 0 0 2px #d9382c inset}
 </style>
 </head>
 <body>
@@ -485,14 +491,54 @@ function emblemSVG(em,c){
   if(em===24)return '<g fill="'+c+'"><circle cx="24" cy="24" r="6.5" fill="none" stroke="'+c+'" stroke-width="4"/><rect x="30" y="22" width="19" height="4"/><rect x="42" y="26" width="3" height="6"/><rect x="46" y="26" width="3" height="4"/></g>';
   return '';
 }
+/* ---- biblioteca de escudos: 30 formatos vetoriais ---- */
+var SHAPE_D=[
+ "M10 8H50V31C50 43 40 50 30 54C20 50 10 43 10 31Z",
+ "M30 4A26 26 0 1 1 29.9 4Z",
+ "M10 8H50V30L30 56L10 30Z",
+ "M12 8H48Q52 8 52 12V48Q52 52 48 52H12Q8 52 8 48V12Q8 8 12 8Z",
+ "M30 3L56 30L30 57L4 30Z",
+ "M30 5C44 5 55 15 55 30C55 46 44 56 30 56C16 56 5 46 5 30C5 15 16 5 30 5Z",
+ "M6 8H54L30 56Z",
+ "M16 8H44L52 16V44L44 52H16L8 44V16Z",
+ "M8 16L16 8L24 14L30 6L36 14L44 8L52 16V34C52 46 42 52 30 56C18 52 8 46 8 34Z",
+ "M8 22C8 12 18 6 30 6C42 6 52 12 52 22V34C52 46 42 52 30 56C18 52 8 46 8 34Z",
+ "M30 3L55 17V43L30 57L5 43V17Z",
+ "M20 4H40L56 20V40L40 56H20L4 40V20Z",
+ "M6 14L18 10H42L54 14L48 24L54 32L30 56L6 32L12 24Z",
+ "M30.0,3.0 L37.1,21.3 L56.6,22.3 L41.4,34.7 L46.5,53.7 L30.0,43.0 L13.5,53.7 L18.6,34.7 L3.4,22.3 L22.9,21.3Z",
+ "M10 52V22L30 4L50 22V52L30 58Z",
+ "M8 8H52V52L30 44L8 52Z",
+ "M8 8H52V40L44 46L36 40L30 46L24 40L16 46L8 40Z",
+ "M30 4L56 22L46 54H14L4 22Z",
+ "M16 6H44L54 30L30 56L6 30Z",
+ "M8 8H56V36L30 56L8 36Z",
+ "M22 4H38V22H56V38H38V56H22V38H4V22H22Z",
+ "M30 54C18 46 6 38 6 24C6 14 14 8 22 8C26 8 29 10 30 13C31 10 34 8 38 8C46 8 54 14 54 24C54 38 42 46 30 54Z",
+ "M4 12H56V44Q30 56 4 44Z",
+ "M10 10H16V16H22V10H38V16H44V10H50V52H10Z",
+ "M30 4L44 10L56 8L54 22L60 30L54 38L56 52L44 50L30 56L16 50L4 52L6 38L0 30L6 22L4 8L16 10Z",
+ "M8 16H34V6L56 30L34 54V44H8Z",
+ "M10 6C20 14 40 14 50 6V36C50 46 40 52 30 56C20 52 10 46 10 36Z",
+ "M12 6H48L56 30L48 54H12Z",
+ "M30 4C40 16 52 26 52 38C52 48 42 56 30 56C18 56 8 48 8 38C8 26 20 16 30 4Z",
+ "M8 8H52L44 56H16Z"
+];
+var SHAPE_NAMES=["Clássico europeu","Circular","Pontudo","Retangular","Diamante","Oval","Triangular","Minimalista","Real com coroa","Arco real","Hexagonal","Octogonal","Com asas","Estrelado","Gótico","Retrô","Geométrico","Pentagonal","Losango","Assimétrico","Cruz heráldica","Coração","Pergaminho","Torre","Serrilhado","Flecha","Ogival","Bandeira","Gota","Trapézio"];
+function shapeD(i){i=(i|0)%30;if(i<0)i+=30;return SHAPE_D[i]}
+function shapeGalleryHTML(cur){
+  return '<div class="shapegal">'+SHAPE_D.map(function(d,i){
+    return '<button class="shapebtn '+(cur.sh===i?"on":"")+'" data-act="cr-sh" data-v="'+i+'" title="'+SHAPE_NAMES[i]+'"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="'+d+'" fill="'+esc(cur.c1)+'" stroke="#0b0b0b" stroke-width="3"/></svg><small>'+SHAPE_NAMES[i]+'</small></button>';
+  }).join("")+'</div>';
+}
 function crestSVG(cr,badges){
   if(!cr)return "";
-  var id="cr"+(++CID),isC=cr.sh===1;
-  var clip=isC?'<circle cx="30" cy="30" r="26"/>':'<path d="'+SHIELD+'"/>';
-  var outline=isC?'<circle cx="30" cy="30" r="26" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>':'<path d="'+SHIELD+'" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>';
-  var inner=isC?'<circle cx="30" cy="30" r="22" fill="none" stroke="'+cr.c3+'" stroke-width="1" opacity=".7"/>':'<path d="M10 10H50V31C50 43 40 50 30 54C20 50 10 43 10 31Z" fill="none" stroke="'+cr.c3+'" stroke-width="1" opacity=".7"/>';
+  var id="cr"+(++CID),D0=shapeD(cr.sh),sd=D0;
+  var clip='<path d="'+sd+'"/>';
+  var outline='<path d="'+sd+'" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>';
+  var inner='<path d="'+sd+'" fill="none" stroke="'+cr.c3+'" stroke-width="1" opacity=".7" transform="translate(30 30) scale(.84) translate(-30 -30)"/>';
   var bd=badges||{},st=starsHTML(bd),vb=st.svg?st.vb:"0 0 60 60",stars=st.svg;
-  var rim='<g fill="none" stroke="#0b0b0b" stroke-width="5">'+(isC?'<circle cx="30" cy="30" r="26"/>':'<path d="'+SHIELD+'"/>')+'</g>';
+  var rim='<g fill="none" stroke="#0b0b0b" stroke-width="5"><path d="'+sd+'"/></g>';
   return '<svg viewBox="'+vb+'" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="'+id+'">'+clip+'</clipPath>'+
     '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'+
     '<filter id="'+id+'f" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".5"/></filter></defs>'+
@@ -1691,8 +1737,10 @@ function clubEditHTML(){
   function colorIn(id,lbl,v){return '<label class="colorf"><small>'+lbl+'</small><input type="color" id="'+id+'" value="'+v+'"></label>'}
   return '<div class="card"><h3>Seu clube</h3><div class="field"><label for="cname"><small>Nome do clube</small></label><input id="cname" maxlength="26" value="'+esc(nameVal)+'"></div>'+
     '<div class="field"><label for="pres"><small>Nome do presidente</small></label><input id="pres" maxlength="30" value="'+esc(S.pres||"")+'"></div>'+
+    '<div class="field"><label for="csig"><small>Sigla (até 4 letras)</small></label><input id="csig" maxlength="4" value="'+esc(S.sigla||"")+'"></div>'+
+    '<div class="field"><label for="cfund"><small>Ano de fundação</small></label><input id="cfund" type="number" min="1800" max="2100" value="'+(S.fund||2025)+'"></div>'+
     '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+
-    '<div class="shgrid"><div class="card"><h3>Formato do escudo</h3><div class="chips">'+chips("sh",SHAPES)+'</div></div>'+
+    '<div class="shgrid"><div class="card full"><h3>Formato do escudo · 30 modelos</h3>'+shapeGalleryHTML(cur)+'</div>'+
     '<div class="card"><h3>Divisões do escudo</h3><div class="chips">'+chips("ly",LAYOUTS)+'</div></div>'+
     '<div class="card full"><h3>Símbolos e emblemas</h3><div class="chips">'+chips("em",EMBLEMS)+'</div></div>'+
     '<div class="card"><h3>Cores</h3><div class="colors">'+colorIn("cc1","Campo",cur.c1)+colorIn("cc2","Detalhes",cur.c2)+colorIn("cc3","Símbolo e borda",cur.c3)+'</div></div></div>'+
@@ -1773,6 +1821,8 @@ function act(a,el){
     var nm=(CLUB.name!=null?CLUB.name:T(S.me).name).trim();
     if(nm.length<3){toast("O nome precisa ter pelo menos 3 letras.");return}
     S.name=nm;S.crest=crestFromClub(T(S.me).cr);
+    var sg=$("#csig");if(sg)S.sigla=sg.value.trim().toUpperCase().slice(0,4);
+    var fd=$("#cfund");if(fd&&+fd.value)S.fund=+fd.value;
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
     CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};save();render();toast("Clube atualizado.");return;
   }
