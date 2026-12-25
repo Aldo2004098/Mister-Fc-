@@ -275,8 +275,11 @@ function fromHex(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)
 var FIRST=["João","Pedro","Lucas","Gabriel","Matheus","Rafael","Bruno","Diego","Thiago","Felipe","Caio","Davi","Igor","Léo","Vitor","Renan","Gustavo","Samuel","Wesley","Everton","Jefferson","Anderson","Márcio","Paulinho","Carlinhos","Zé","Henrique","Murilo","Danilo","Fábio","Otávio","Ítalo"];
 var LAST=["Silva","Souza","Oliveira","Santos","Lima","Pereira","Costa","Ribeiro","Almeida","Nascimento","Barbosa","Moreira","Cardoso","Teixeira","Araújo","Freitas","Mendes","Rocha","Dias","Cunha","Batista","Pinto","Campos","Monteiro","Vieira","Gomes","Lopes","Machado"];
 var COUNTRIES=["Brasil","Argentina","Uruguai","Chile"];
-var FLAG_BY_NAME={Brasil:"🇧🇷",Argentina:"🇦🇷",Uruguai:"🇺🇾",Chile:"🇨🇱"};
-function flagOf(id){var t=T(id);var nm=COUNTRIES[parseInt(t.lg,10)];var f=FLAG_BY_NAME[nm];return f?'<span class="flag" title="'+nm+'">'+f+'</span>':""}
+var FLAG_BY_NAME={Brasil:"🇧🇷",Argentina:"🇦🇷",Uruguai:"🇺🇾",Chile:"🇨🇱",Inglaterra:"🇬🇧",Portugal:"🇵🇹","França":"🇫🇷","Itália":"🇮🇹"};
+var EU_COUNTRIES=["Inglaterra","Portugal","França","Itália"];
+var ALL_COUNTRIES=COUNTRIES.concat(EU_COUNTRIES);
+function isEU(k){return +String(k).split("-")[0]>=COUNTRIES.length}
+function flagOf(id){var t=T(id);var nm=ALL_COUNTRIES[parseInt(t.lg,10)];var f=FLAG_BY_NAME[nm];return f?'<span class="flag" title="'+nm+'">'+f+'</span>':""}
 var PREF=["Atlético","Estrela","Unidos","Real","Sporting","União","Racing","Dínamo","Jaguar","Ipê","Sol","Mar","Serra","Tupã","Porto","Raio","Vale","Forte","Monte","Lagoa"];
 var SUFF=["FC","Club","AC","SC","Futebol Clube","Esporte Clube"];
 var PLACES=["Vila Azul","Monte Verde","Ponta Alta","Rio Claro","Campo Belo","Santa Luz","Pedra Branca","Boa Vista","Nova Aurora","Alto Mar","Três Pinhos","Lago Sereno","Cruz Norte","Sol Nascente","Vale Dourado","Ilha Clara","Bela Serra","Porto Seco","Passo Fundo","Vista Alegre","Serra Negra","Mata Forte","Ribeirão","Cabo Frio","Gaivota","Pinheiral","Itapema","Morro Azul","Colina Alta","Campina"];
@@ -294,7 +297,7 @@ function genWorld(){
   if(WORLD)return WORLD;
   var R=mulberry(20261222),ri=function(a,b){return a+Math.floor(R()*(b-a+1))},rp=function(a){return a[Math.floor(R()*a.length)]};
   var teams=[],leagues=[];
-  COUNTRIES.forEach(function(c,ci){
+  ALL_COUNTRIES.forEach(function(c,ci){
     for(var d=1;d<=5;d++){
       var key=ci+"-"+d,used={},ids=[];
       while(ids.length<16){
@@ -319,7 +322,7 @@ function T(id){
   return t;
 }
 function tname(id){return T(id).name}
-function leagueName(k){var p=k.split("-");return "Liga "+COUNTRIES[+p[0]]+" "+p[1]+"ª Divisão"}
+function leagueName(k){var p=k.split("-");return "Liga "+ALL_COUNTRIES[+p[0]]+" "+p[1]+"ª Divisão"}
 var COLORS=["#0b3c8c","#ffffff","#c23b2e","#1e7a3c","#ffd21f","#111111","#6a2c91","#14a3b8","#f08a24","#8a5a2b","#d9382c","#2a6fdb"];
 var SHAPES=["Escudo","Círculo"];
 var LAYOUTS=["Liso","Metades verticais","Metades horizontais","Quadrado","Diagonal","Chevron","Faixas","Listras","Cruz","Xis"];
@@ -868,7 +871,36 @@ function closeMatch(){
   S.tab="home";render();window.scrollTo(0,0);
 }
 /* automático: joga a copa às 09h e a liga às 21h, uma vez por dia */
+function initEU(){
+  var W=genWorld(),mem={},tb={};
+  W.leagues.forEach(function(L){if(isEU(L.key)){mem[L.key]=L.ids.slice();tb[L.key]=L.ids.map(function(){return [0,0,0,0,0,0,0]})}});
+  S.rt=S.rt||[];
+  W.teams.forEach(function(t){if(isEU(t.lg)&&S.rt[t.id]==null)S.rt[t.id]=t.rt});
+  S.eu={mem:mem,tb:tb,res:{},r:0};
+}
+function playEU(){
+  var r=S.eu.r;
+  Object.keys(S.eu.mem).forEach(function(key){
+    var m=S.eu.mem[key],tb=S.eu.tb[key],out=[];
+    SCHED[r].forEach(function(p){
+      var hi=p[0],ai=p[1],hid=m[hi],aid=m[ai],hg,ag;
+      if(r===0){hg=0;ag=0}
+      else{hg=pois(1.35*Math.exp((S.rt[hid]-S.rt[aid])/22));ag=pois(1.2*Math.exp((S.rt[aid]-S.rt[hid])/22))}
+      var h=tb[hi],a=tb[ai];
+      h[1]++;a[1]++;h[5]+=hg;h[6]+=ag;a[5]+=ag;a[6]+=hg;
+      if(hg>ag){h[0]+=3;h[2]++;a[4]++}else if(hg<ag){a[0]+=3;a[2]++;h[4]++}else{h[0]++;a[0]++;h[3]++;a[3]++}
+      out.push([hid,aid,hg,ag]);
+    });
+    S.eu.res[key]=out;
+  });
+  S.eu.r++;
+}
+function catchUpEU(){
+  if(!S.eu)initEU();
+  while(S.eu.r<roundsPlayedNow(18)&&S.eu.r<30)playEU();
+}
 function autoTick(){
+  if(S&&(!S.eu||S.eu.r<roundsPlayedNow(18))){catchUpEU();save()}
   if(!AUTO||!S||busy)return;
   var h=new Date().getHours();
   if(h===9&&cupReady()){playRound("cup");return}
@@ -1136,9 +1168,9 @@ function rankingHTML(){
 
 /* ---------- novo jogo ---------- */
 var LEAGUE_EPOCH="2026-12-24";
-function roundsPlayedNow(){var d=new Date(),pad=function(x){return (x<10?"0":"")+x};var today=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());var days=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(LEAGUE_EPOCH+"T00:00:00Z"))/86400000);return Math.max(0,Math.min(30,days+(d.getHours()>=21?1:0)))}
+function roundsPlayedNow(hour){hour=hour||21;var d=new Date(),pad=function(x){return (x<10?"0":"")+x};var today=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());var days=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(LEAGUE_EPOCH+"T00:00:00Z"))/86400000);return Math.max(0,Math.min(30,days+(d.getHours()>=hour?1:0)))}
 function catchUpRounds(){
-  var R=roundsPlayedNow();
+  var R=roundsPlayedNow(21);
   for(var r=0;r<R;r++){
     var pairs=SCHED[r];
     Object.keys(S.mem).forEach(function(key){
@@ -1161,7 +1193,7 @@ function catchUpRounds(){
 }
 function newGame(tid,coach,email){
   var W=genWorld(),mem={},rt=[];
-  W.leagues.forEach(function(L){mem[L.key]=L.ids.slice()});
+  W.leagues.forEach(function(L){if(!isEU(L.key))mem[L.key]=L.ids.slice()});
   W.teams.forEach(function(t){rt.push(t.rt)});
   S={v:2,coach:coach||"Professor",email:email||"",me:tid,season:1,round:0,mem:mem,tb:{},rt:rt,res:{},
      sq:[],lineup:[],form:[4,4,2],tac:"eq",money:350000,log:[],market:[],history:[],ph:[],mh:[],
