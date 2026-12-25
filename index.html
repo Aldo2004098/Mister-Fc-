@@ -1142,7 +1142,7 @@ function loginHTML(){
 function headerHTML(){
   var me=T(S.me);
   return '<header class="top"><div class="wrap"><button class="burger" data-act="menu" aria-label="Abrir menu"><i></i></button><div class="apptitle">Mister FC</div></div></header>'+
-    '<div class="clubbar"><div class="wrap">'+dotT(me)+'<div class="who"><b>'+flagOf(S.me)+esc(me.name)+'</b><small>'+esc(S.coach)+' · Temporada '+S.season+' · '+esc(leagueName(myKey()))+'</small></div>'+
+    '<div class="clubbar"><div class="wrap">'+dotT(me)+'<div class="who"><b>'+flagOf(S.me)+esc(me.name)+'</b><small>'+esc(S.coach)+(S.pres?' · Presidente '+esc(S.pres):'')+' · Temporada '+S.season+' · '+esc(leagueName(myKey()))+'</small></div>'+
     '<div class="cash"><small>Caixa</small><b class="'+(S.money<0?"neg":"")+'">'+brl(S.money)+'</b></div></div></div>';
 }
 function drawerHTML(){
@@ -1219,7 +1219,7 @@ function profileHTML(){
   var g=(S.res[k]||[]).find(function(m){return m[0]===TP||m[1]===TP});
   var lastTxt=g?'<div class="fx '+(TP===S.me?"me":"")+'"><span>'+esc(tname(g[0]))+'</span><b>'+g[2]+' x '+g[3]+'</b><span>'+esc(tname(g[1]))+'</span></div>':'<p class="note">Não jogou na última rodada.</p>';
   return '<div class="card tcard"><button class="mini" data-act="tback">← Voltar à liga</button>'+
-    '<div class="pvhead"><div class="crestcol"><span class="crestbig">'+crestSVG(t.cr,badgesOf(TP))+'</span>'+titleTags(TP)+'</div><div><h2 style="margin:0">'+flagOf(TP)+esc(tname(TP))+'</h2><small>'+esc(leagueName(k))+' · '+(n+1)+'º lugar</small></div></div>'+
+    '<div class="pvhead"><div class="crestcol"><span class="crestbig">'+crestSVG(t.cr,badgesOf(TP))+'</span>'+titleTags(TP)+'</div><div><h2 style="margin:0">'+flagOf(TP)+esc(tname(TP))+'</h2><small>'+esc(leagueName(k))+' · '+(n+1)+'º lugar</small>'+(TP===S.me?(S.pres?'<br><small>Presidente: '+esc(S.pres)+'</small>':''):(realOf(TP)&&realOf(TP).pres?'<br><small>Presidente: '+esc(realOf(TP).pres)+'</small>':''))+'</div></div>'+
     '<div class="stats" style="margin-top:12px">'+stat("Força",S.rt[TP])+stat("Pontos",r[0])+stat("Jogos",r[1])+stat("Saldo",(r[5]-r[6]>0?"+":"")+(r[5]-r[6]))+'</div>'+
     '<p class="note" style="margin:10px 0 0">V '+r[2]+' · E '+r[3]+' · D '+r[4]+' · Gols pró '+r[5]+' · Gols contra '+r[6]+'</p></div>'+
     '<div class="card tcard"><h3>Última rodada</h3>'+lastTxt+'</div>'+
@@ -1261,7 +1261,7 @@ function loadTeams(c){
     if(r.error)throw r.error;
     REALS={};
     ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");
-      if(st.me!=null&&row.user_id!==(ACC&&ACC.id))REALS[st.me]={name:st.name||tname(st.me),st:st.st||{}};
+      if(st.me!=null&&row.user_id!==(ACC&&ACC.id))REALS[st.me]={name:st.name||tname(st.me),st:st.st||{},pres:st.pres||""};
       return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
   });
 }
@@ -1298,7 +1298,7 @@ function clubHTML(){
     (isOwner()?'<div class="card"><h3>Modo admin</h3><p class="note">Dinheiro infinito e criação de jogadores, só nesta conta.</p><button class="btn ghost block" data-act="adm-on">'+(S.admin?"Abrir admin":"Ativar modo admin")+'</button></div>':'')+
     titlesHTML(S.me)+'<div class="card"><h3>Últimas movimentações</h3>'+log+'</div>'+hist+
     '<div class="card"><h3>Jogo salvo</h3><p class="note">O progresso fica salvo na conta.</p>'+
-    (confReset?'<button class="btn block" style="background:var(--bad)" data-act="reset">Apagar tudo e recomeçar</button>':'<button class="btn ghost block" data-act="reset">Recomeçar do zero</button>')+'</div>';
+    (!isOwner()?'<p class="note">Este time só pode ser excluído pelo dono do jogo.</p>':(confReset?'<button class="btn block" style="background:var(--bad)" data-act="reset">Apagar tudo e recomeçar</button>':'<button class="btn ghost block" data-act="reset">Recomeçar do zero</button>'))+'</div>';
 }
 function adminHTML(){
   var TT=myPlayers().slice().sort(function(a,b){return ORDER[a.pos]-ORDER[b.pos]||b.ovr-a.ovr});
@@ -1341,6 +1341,7 @@ function clubEditHTML(){
   function chips(key,list){return list.map(function(lbl,i){return '<button class="chipbtn '+(cur[key]===i?"on":"")+'" data-act="cr-'+key+'" data-v="'+i+'">'+esc(lbl)+'</button>'}).join("")}
   function colorIn(id,lbl,v){return '<label class="colorf"><small>'+lbl+'</small><input type="color" id="'+id+'" value="'+v+'"></label>'}
   return '<div class="card"><h3>Seu clube</h3><div class="field"><label for="cname"><small>Nome do clube</small></label><input id="cname" maxlength="26" value="'+esc(nameVal)+'"></div>'+
+    '<div class="field"><label for="pres"><small>Nome do presidente</small></label><input id="pres" maxlength="30" value="'+esc(S.pres||"")+'"></div>'+
     '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+
     '<p class="note" style="margin:10px 0 6px">Formato</p><div class="chips">'+chips("sh",SHAPES)+'</div>'+
     '<p class="note" style="margin:10px 0 6px">Divisão do campo</p><div class="chips">'+chips("ly",LAYOUTS)+'</div>'+
@@ -1404,6 +1405,7 @@ function act(a,el){
     var nm=(CLUB.name!=null?CLUB.name:T(S.me).name).trim();
     if(nm.length<3){toast("O nome precisa ter pelo menos 3 letras.");return}
     S.name=nm;S.crest=crestFromClub(T(S.me).cr);
+    var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
     CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};save();render();toast("Clube atualizado.");return;
   }
   if(a==="pview"){PV=id;render();window.scrollTo(0,0);return}
@@ -1488,6 +1490,7 @@ function act(a,el){
     save();render();toast(np2.name+" contratado.");return;
   }
   if(a==="reset"){
+    if(!isOwner()){toast("Só o dono do jogo pode excluir este time.");return}
     if(!confReset){confReset=true;render();return}
     S=null;confReset=false;render();window.scrollTo(0,0);return;
   }
