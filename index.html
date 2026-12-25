@@ -1089,6 +1089,30 @@ function rankingHTML(){
 }
 
 /* ---------- novo jogo ---------- */
+var LEAGUE_EPOCH="2026-12-24";
+function roundsPlayedNow(){var d=new Date(),pad=function(x){return (x<10?"0":"")+x};var today=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());var days=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(LEAGUE_EPOCH+"T00:00:00Z"))/86400000);return Math.max(0,Math.min(30,days+(d.getHours()>=21?1:0)))}
+function catchUpRounds(){
+  var R=roundsPlayedNow();
+  for(var r=0;r<R;r++){
+    var pairs=SCHED[r];
+    Object.keys(S.mem).forEach(function(key){
+      var m=S.mem[key],tb=S.tb[key],out=[];
+      pairs.forEach(function(p){
+        var hi=p[0],ai=p[1],hid=m[hi],aid=m[ai],hg,ag;
+        if(hid===S.me){hg=0;ag=3}
+        else if(aid===S.me){hg=3;ag=0}
+        else{hg=pois(1.35*Math.exp((S.rt[hid]-S.rt[aid])/22));ag=pois(1.2*Math.exp((S.rt[aid]-S.rt[hid])/22))}
+        var h=tb[hi],a=tb[ai];
+        h[1]++;a[1]++;h[5]+=hg;h[6]+=ag;a[5]+=ag;a[6]+=hg;
+        if(hg>ag){h[0]+=3;h[2]++;a[4]++}else if(hg<ag){a[0]+=3;a[2]++;h[4]++}else{h[0]++;a[0]++;h[3]++;a[3]++}
+        out.push([hid,aid,hg,ag]);
+      });
+      if(r===R-1)S.res[key]=out;
+    });
+  }
+  S.round=R;
+  S.leagueDay=new Date().getHours()>=21?todayKey():null;
+}
 function newGame(tid,coach,email){
   var W=genWorld(),mem={},rt=[];
   W.leagues.forEach(function(L){mem[L.key]=L.ids.slice()});
@@ -1100,6 +1124,7 @@ function newGame(tid,coach,email){
   resetTables();
   S.sq=mkSquad(rt[tid]);
   S.rt[tid]=rating(S.sq);
+  catchUpRounds();
   autoXI();S.market=genMarket();S.free=genMarket();save();render();window.scrollTo(0,0);
 }
 
