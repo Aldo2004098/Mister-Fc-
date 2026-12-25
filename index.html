@@ -1235,13 +1235,23 @@ function lineCard(title,vals,kind){
   return '<div class="card"><h3>'+title+'</h3><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+title+'" style="display:block">'+grid+
     '<polyline points="'+line+'" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>'+dots+xl+'</svg><p class="note" style="margin:6px 0 0">Eixo horizontal: rodada.</p></div>';
 }
+var TAKEN=null;
+function loadTaken(){
+  var c=getSb();if(!c)return;
+  c.from("claimed_teams").select("team_id,user_id").then(function(r){
+    if(r.error)return;
+    var m={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id});
+    TAKEN=m;render();
+  });
+}
 function startHTML(){
   if(!ACC)return loginHTML();
+  if(TAKEN===null){TAKEN={};loadTaken()}
   var W=genWorld();
   var chipsC=COUNTRIES.map(function(c,i){return '<button class="chipbtn '+(PK.c===i?"on":"")+'" data-act="pk-c" data-v="'+i+'">'+esc(c)+'</button>'}).join("");
   var chipsD=[1,2,3,4,5].map(function(d){return '<button class="chipbtn '+(PK.d===d?"on":"")+'" data-act="pk-d" data-v="'+d+'">'+d+'ª</button>'}).join("");
   var L=W.leagues[PK.c*5+(PK.d-1)];
-  var rows=L.ids.map(function(id){var t=W.teams[id];return '<div class="club">'+dotT(t)+'<div><b>'+esc(t.name)+'</b><br><small>Força '+t.rt+'</small></div><button class="mini" data-act="pick" data-id="'+id+'">Assumir</button></div>'}).join("");
+  var rows=L.ids.map(function(id){var t=W.teams[id];var mine=TAKEN&&TAKEN[id]===ACC.id,busy=TAKEN&&TAKEN[id]&&!mine;return '<div class="club">'+dotT(t)+'<div><b>'+esc(t.name)+'</b><br><small>Força '+t.rt+'</small></div><button class="mini" data-act="pick" data-id="'+id+'" '+(busy?'disabled':'')+'>'+(busy?'Ocupado':'Assumir')+'</button></div>'}).join("");
   return '<div class="hero"><div class="wrap"><h1>Mister <em>FC</em></h1><p>Escolha um clube, escale o time e dispute a temporada em 20 países e 5 divisões.</p></div></div>'+
     '<main class="wrap"><div class="card"><h3>País</h3><div class="chips">'+chipsC+'</div><h3 style="margin-top:12px">Divisão</h3><div class="chips">'+chipsD+'</div></div>'+
     '<div class="card"><h3>'+esc(leagueName((PK.c)+"-"+PK.d))+'</h3><p class="note">Cada liga tem 16 times. Os dois primeiros sobem e os dois últimos caem.</p>'+rows+'</div>'+
@@ -1517,7 +1527,18 @@ function act(a,el){
   if(a==="logout"){var c0=getSb();if(c0)c0.auth.signOut();ACC=null;S=null;MENU=false;render();window.scrollTo(0,0);return}
   if(a==="pk-c"){PK.c=+el.getAttribute("data-v");render();return}
   if(a==="pk-d"){PK.d=+el.getAttribute("data-v");render();return}
-  if(a==="pick"){var inp=$("#coach");newGame(id,inp&&inp.value.trim(),ACC.email);return}
+  if(a==="pick"){
+    var inp=$("#coach"),coach=inp&&inp.value.trim(),cl=getSb();
+    if(!cl){toast("Não consegui conectar ao servidor. Tente de novo.");return}
+    cl.from("claimed_teams").insert({team_id:id,user_id:ACC.id}).then(function(r){
+      if(!r.error){newGame(id,coach,ACC.email);return}
+      cl.from("claimed_teams").select("user_id").eq("team_id",id).maybeSingle().then(function(q){
+        if(q.data&&q.data.user_id===ACC.id)newGame(id,coach,ACC.email);
+        else{toast("Este time já tem dono.");loadTaken()}
+      });
+    });
+    return;
+  }
   if(!S)return;
   if(a.indexOf("adm-")===0&&!isOwner())return;
   if(a==="tab"){MENU=false;PV=0;TP=null;S.tab=el.getAttribute("data-t");conf=null;confReset=false;render();window.scrollTo(0,0);save();return}
