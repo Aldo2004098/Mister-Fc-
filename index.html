@@ -563,7 +563,19 @@ async function login(){
       if(!su.data.session){toast("Enviamos um email de confirmação. Confirme e entre de novo.");return}
       r=su;
     }
-    var u=r.data.user;
+    await loadAccount(r.data.user,email);
+  }catch(e){toast("Erro ao entrar. Tente de novo.")}
+}
+async function restoreSession(){
+  var c=getSb();if(!c)return;
+  try{
+    var r=await c.auth.getSession();
+    var u=r.data&&r.data.session&&r.data.session.user;
+    if(u)await loadAccount(u,u.email);
+  }catch(e){}
+}
+async function loadAccount(u,email){
+    var c=getSb();
     ACC={id:u.id,email:email,owner:(await sha(email))===OWNER};
     var g=await c.from("games").select("state,bonus").eq("user_id",u.id).maybeSingle();
     if(g.error)throw g.error;
@@ -578,7 +590,6 @@ async function login(){
       pushRemote();
     }
     render();window.scrollTo(0,0);
-  }catch(e){toast("Erro ao entrar. Tente de novo.")}
 }
 
 /* ---------- jogadores ---------- */
@@ -1653,7 +1664,7 @@ document.addEventListener("keydown",function(e){
   var el=e.target;if(el&&el.getAttribute&&el.getAttribute("role")==="button"&&el.getAttribute("data-act")){e.preventDefault();act(el.getAttribute("data-act"),el)}
 });
 
-render();
+restoreSession().then(function(){render()});
 })();
 </script>
 </body>
