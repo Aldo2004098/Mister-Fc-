@@ -587,9 +587,15 @@ function mkSquad(base){return SLOTS.map(function(pos,i){return mkPlayer(pos,i===
 function eff(p){return p.ovr*(0.78+0.22*p.en/100)}
 function wage(p){return Math.round(p.ovr*p.ovr*0.4/10)*10}
 function value(p){
-  var v=Math.pow(Math.max(p.ovr-44,1),2.2)*110;
-  if(p.age<=22)v*=1.35;else if(p.age<=26)v*=1.1;else if(p.age>=32)v*=0.55;else if(p.age>=30)v*=0.8;
-  return Math.max(1000,Math.round(v/1000)*1000);
+  var o=p.ovr,v;
+  if(o>=91)v=25;
+  else if(o>=85)v=20+(Math.min(o,90)-85);
+  else if(o>=81)v=14;
+  else if(o>=75)v=10+(Math.min(o,80)-75)*0.8;
+  else if(o>=71)v=7;
+  else if(o>=60)v=5+(o-60)*0.2;
+  else v=Math.max(1,5-(60-o)*0.4);
+  return Math.max(1000,Math.round(v*1e6/1000)*1000);
 }
 function bestXI(pl,f){
   var ok=pl.filter(function(p){return !p.inj}).sort(function(a,b){return eff(b)-eff(a)});
@@ -716,6 +722,45 @@ function oppXI(rt){
   return P.map(function(pos,i){return {id:-(i+1),name:pick(FIRST)+" "+pick(LAST),pos:pos,ovr:clamp(Math.round(rt+rnd(-5,5)+(pos==="GOL"?-3:0)),30,95),age:25,en:100,inj:0,g:0}});
 }
 function pois(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L&&k<12);return k-1}
+var FR_MAX=5;
+function frToday(){if(!S.fr||S.fr.d!==todayKey())S.fr={d:todayKey(),n:0};return S.fr}
+function friendlyCardHTML(){var left=FR_MAX-frToday().n;return '<div class="card"><h3>Amistosos</h3><p class="note">Até 5 amistosos por dia, contra times aleatórios. Hoje restam '+left+'.</p><button class="btn block" data-act="friendly" '+(left<=0?'disabled':'')+'>Jogar amistoso</button></div>'}
+function friendlyPlay(){
+  var f=frToday();
+  if(f.n>=FR_MAX){toast("Limite de 5 amistosos por dia.");return}
+  fixLineup();
+  var W=genWorld(),ids=[],i;
+  for(i=0;i<W.teams.length;i++)if(i!==S.me)ids.push(i);
+  var opp=pick(ids),home=Math.random()<0.5;
+  var hid=home?S.me:opp,aid=home?opp:S.me;
+  var side=function(id){
+    if(id===S.me)return {name:tname(id),xi:S.lineup.map(function(x){return S.sq.find(function(q){return q.id===x})}).filter(Boolean),tac:S.tac};
+    return {name:tname(id),xi:oppXI(S.rt[id]),tac:pick(["eq","eq","def","atq"])};
+  };
+  var r=sim(side(hid),side(aid),false);
+  afterUser(S.lineup.slice());
+  var gate=0;
+  if(home){var mg=matchGate(S.rt[S.me],S.me);gate=mg.gate;S.money+=gate}
+  var txt="Amistoso "+(home?"em casa":"fora")+": "+tname(hid)+" "+r.g[0]+" x "+r.g[1]+" "+tname(aid);
+  addLog(txt,gate);
+  f.n++;
+  save();render();
+  toast(txt);
+}
+function saleRound(){
+  if(!S.sale||!S.sale.length)return;
+  S.sale=S.sale.filter(function(id){
+    var p=S.sq.find(function(x){return x.id===id});
+    if(!p)return false;
+    if(S.sq.length<=11||Math.random()>=0.5)return true;
+    var price=value(p);
+    S.money+=price;
+    S.sq=S.sq.filter(function(x){return x.id!==id});
+    S.lineup=S.lineup.filter(function(x){return x!==id});
+    addLog("Venda de "+p.name+" para um time bot",price);
+    return false;
+  });
+}
 function afterUser(ids){
   S.sq.forEach(function(p){
     if(p.inj>0)p.inj--;
@@ -769,6 +814,7 @@ function playLeague(){
   S.ph=(S.ph||[]).concat([leagueTable(k0).findIndex(function(x){return x.id===me})+1]);
   S.mh=(S.mh||[]).concat([S.money]);
   if(S.round>=30)S.final=computeFinal();
+  saleRound();
   S.market=genMarket();S.free=genMarket();
   var evs=mine.r.evs.slice().sort(function(a,b){return a.m-b.m});
   var sum=[];
@@ -1198,7 +1244,7 @@ function homeHTML(){
     cmpHTML(rM,rO)+'</div>'+
     '<div class="card"><h3>Tática</h3><div class="seg">'+["def","eq","atq"].map(function(x){return '<button data-act="tac" data-k="'+x+'" class="'+(S.tac===x?"on":"")+'">'+TACN[x]+'</button>'}).join("")+'</div>'+
     '<p class="note" style="margin:10px 0 0">Titulares: '+xi.length+'/11 · Formação '+fStr(xi)+'. '+(S.tac==="def"?"Fecha a defesa, ataca menos.":S.tac==="atq"?"Joga aberto, arrisca atrás.":"Sem riscos extras.")+'</p>'+warn+'</div>'+
-    cupCardHTML()+'<p class="note">A rodada acontece sozinha às 21:00.</p>'+
+    friendlyCardHTML()+cupCardHTML()+'<p class="note">A rodada acontece sozinha às 21:00.</p>'+
     '<button class="btn ghost block" style="margin-top:8px" data-act="auto">Automático: '+(AUTO?"ligado":"desligado")+'</button>'+
     (AUTO?'<p class="note" style="margin:6px 0 0">Automático joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'')+last;
 }
@@ -1391,7 +1437,8 @@ function pviewHTML(){
     '<div class="pvhead"><span class="pos '+p.pos+'">'+p.pos+'</span><div><h2 style="margin:0">'+esc(p.name)+'</h2><small>'+p.age+' anos · overall '+p.ovr+' · '+p.g+' gols</small></div></div>'+
     '<div class="stats" style="margin-top:12px">'+stat("Energia",p.en+"%")+stat("Lesão",p.inj?p.inj+" rodada(s)":"Nenhuma")+stat("Salário",brl(wage(p)))+stat("Valor",brl(value(p)))+'</div>'+
     '<h3 style="margin-top:16px">Atributos</h3>'+bars+
-    '<button class="btn block" style="margin-top:12px" data-act="toggle" data-id="'+p.id+'">'+(on?"Tirar do time titular":"Colocar no time titular")+'</button></div>';
+    '<button class="btn block" style="margin-top:12px" data-act="toggle" data-id="'+p.id+'">'+(on?"Tirar do time titular":"Colocar no time titular")+'</button>'+
+    '<button class="btn ghost block" style="margin-top:8px" data-act="sale" data-id="'+p.id+'">'+((S.sale||[]).indexOf(p.id)>=0?"Cancelar anúncio de venda":"Anunciar para venda · "+brl(value(p)))+'</button></div>';
 }
 function isOwner(){return !!ACC&&!!ACC.owner}
 function render(){
@@ -1441,6 +1488,8 @@ function act(a,el){
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
     CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};save();render();toast("Clube atualizado.");return;
   }
+  if(a==="friendly"){friendlyPlay();return}
+  if(a==="sale"){S.sale=S.sale||[];var si=S.sale.indexOf(id);if(si>=0)S.sale.splice(si,1);else S.sale.push(id);save();render();return}
   if(a==="pview"){PV=id;render();window.scrollTo(0,0);return}
   if(a==="pback"){PV=0;render();return}
   if(a==="upgrade"){
