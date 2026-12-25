@@ -261,6 +261,47 @@ body{background:#f2eeee;padding-bottom:76px}
 .bnav button{flex:1;border:0;background:transparent;color:#fff;padding:8px 2px 9px;font:600 .72rem var(--body);display:grid;justify-items:center;gap:2px;cursor:pointer;opacity:.85}
 .bnav button i{font-style:normal;font-size:1.25rem;line-height:1}
 .bnav button.on{opacity:1;background:rgba(0,0,0,.22);box-shadow:inset 0 3px 0 #fff}
+
+/* ---- Meu Clube (interface 2.0) ---- */
+.top{background:linear-gradient(90deg,#8e0d12,#d9382c)}
+.hero{background:linear-gradient(120deg,#8e0d12 0%,#3a0b0e 55%,#141414 100%);color:#fff;padding:14px 0 12px}
+.hero .hwrap{display:flex;gap:14px;align-items:center;max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+.hero .hcrest{width:112px;flex:none}
+.hero .hcrest svg{width:112px;height:auto}
+.hero .hinfo{min-width:0;flex:1}
+.hero h2{margin:0 0 4px;font:700 1.6rem/1.1 var(--display);color:#fff;text-transform:uppercase;overflow-wrap:anywhere}
+.hero p{margin:2px 0;font-size:.88rem;color:rgba(255,255,255,.92)}
+.hero .badge{background:#d9382c;padding:1px 8px;border-radius:6px;font-weight:700;font-size:.8rem}
+.hero .hsaldo{text-align:center;flex:none;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
+.hero .hsaldo small{display:block;color:#fff}
+.hero .hsaldo b{display:block;color:#b6ffb6;font:700 1.15rem var(--display)}
+.htabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:720px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:#141414;box-sizing:border-box}
+.htabs button{border:0;background:transparent;color:#ddd;padding:8px 2px;font:600 .78rem var(--body);border-radius:8px;cursor:pointer}
+.htabs button.on{background:#d9382c;color:#fff}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hgrid>.card{margin:0;padding:0 0 12px;min-width:0}
+.hgrid>.card>h3{margin:0 0 10px}
+.hgrid>.card>.hb{padding:0 12px}
+.hgrid .full{grid-column:1/-1}
+.hgrid .rowk{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #f1e3e3;font-size:.86rem}
+.hgrid .rowk:last-of-type{border-bottom:0}
+.hgrid .rowk span{color:var(--muted)}
+.hgrid .rowk b{text-align:right}
+.hgrid .big{font:700 1.5rem var(--display);padding:0 12px}
+.hgrid .gbtn{display:block;margin:10px 12px 0;width:calc(100% - 24px)}
+.hgrid .dotc{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;margin-right:4px;vertical-align:middle}
+.hgrid .crestsm svg{width:84px;height:auto;display:block;margin:4px auto 0}
+.hgrid .lista{padding:0 12px;font-size:.84rem}
+.hgrid .lista div{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #f1e3e3}
+.hgrid .lista div:last-child{border-bottom:0}
+.hgrid .pos{color:#16a34a}.hgrid .neg{color:#d9382c}
+.dr-item.on{background:var(--accent);color:#fff;border-radius:8px}
+.dr-item.on .chev{color:#fff}
+.dr-foot{padding:14px 18px}
+.shgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shgrid>.card{margin:0}
+.shgrid .full{grid-column:1/-1}
+@media(max-width:380px){.hgrid{grid-template-columns:1fr}.hgrid>.card{margin:0}.shgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1285,6 +1326,62 @@ function headerHTML(){
     '<div class="clubbar"><div class="wrap">'+dotT(me)+'<div class="who"><b>'+flagOf(S.me)+esc(me.name)+'</b><small>'+esc(S.coach)+(S.pres?' · Presidente '+esc(S.pres):'')+' · Temporada '+S.season+' · '+esc(leagueName(myKey()))+'</small></div>'+
     '<div class="cash"><small>Caixa</small><b class="'+(S.money<0?"neg":"")+'">'+brl(S.money)+'</b></div></div></div>';
 }
+function topHTML(){
+  return '<header class="top"><div class="wrap"><button class="burger" data-act="menu" aria-label="Abrir menu"><i></i></button><div class="apptitle">Mister FC</div></div></header>';
+}
+function heroHTML(){
+  var me=T(S.me),lk=myKey(),tb=leagueTable(lk),pos=tb.findIndex(function(x){return x.id===S.me})+1;
+  var divN=lk.split("-")[1];
+  return '<div class="hero"><div class="hwrap"><div class="hcrest">'+crestSVG(me.cr,badgesOf(S.me))+'</div>'+
+    '<div class="hinfo"><h2>'+flagOf(S.me)+esc(me.name)+'</h2>'+
+    '<p>Presidente: <b>'+esc(S.pres||"não informado")+'</b></p>'+
+    '<p>Temporada: '+S.season+' · '+esc(leagueName(lk))+'</p>'+
+    '<p>Divisão: <span class="badge">'+divN+'ª Divisão</span></p>'+
+    '<p>Posição: <b>🏆 '+pos+'º</b></p></div>'+
+    '<div class="hsaldo"><small>Saldo</small><b>'+brl(S.money)+'</b></div></div></div>';
+}
+function htabsHTML(){
+  var t=[["home","Meu Clube"],["painel","Estatísticas"],["ranking","Conquistas"],["club","Configurações"]];
+  return '<div class="htabs">'+t.map(function(x){return '<button data-act="tab" data-t="'+x[0]+'" class="'+(S.tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+}
+function homeGridHTML(){
+  var t=T(S.me),lk=myKey(),wages=S.sq.reduce(function(s,p){return s+wage(p)},0);
+  var rec=S.log.find(function(l){return /receitas/.test(l.txt)}),recV=rec?rec.amt:0;
+  var fans=torcidaOf(S.me),cr=t.cr||{};
+  var lastEvents=S.log.slice(0,2);
+  var movs=S.log.slice(0,4);
+  var cc=function(x){return '<span class="dotc" style="background:'+esc(x||"#ccc")+'"></span>'};
+  var vis='<div class="card"><h3>Visão Geral</h3><div class="crestsm">'+crestSVG(t.cr,badgesOf(S.me))+'</div>'+
+    '<div class="hb" style="margin-top:8px"><div class="rowk"><span>Nome</span><b>'+esc(t.name)+'</b></div>'+
+    '<div class="rowk"><span>Apelido</span><b>'+esc(t.short||t.name)+'</b></div>'+
+    '<div class="rowk"><span>Fundação</span><b>2025</b></div>'+
+    '<div class="rowk"><span>Torcida</span><b>'+fmtN(fans)+'</b></div>'+
+    '<div class="rowk"><span>Estádio</span><b>'+fmtN(capacity())+' lugares</b></div></div>'+
+    '<button class="btn block gbtn" data-act="tab" data-t="painel">Ver mais detalhes →</button></div>';
+  var fin='<div class="card"><h3>Finanças</h3><div class="big">'+brl(S.money)+'</div><small class="hb" style="display:block;color:var(--muted)">Saldo atual</small>'+
+    '<div class="hb" style="margin-top:8px"><div class="rowk"><span>Receita (rodada)</span><b>'+brl(recV)+'</b></div>'+
+    '<div class="rowk"><span>Folha salarial</span><b>'+brl(wages)+'</b></div>'+
+    '<div class="rowk"><span>Gastos extras</span><b>R$ 0,00</b></div></div>'+
+    '<button class="btn block gbtn" data-act="tab" data-t="painel">Ver relatório completo →</button></div>';
+  var est='<div class="card"><h3>Estruturas</h3><div class="hb">'+
+    '<div class="rowk"><span>Base</span><b>Nível '+lvl("base")+'</b></div>'+
+    '<div class="rowk"><span>Fisioterapia</span><b>Nível '+lvl("fisio")+'</b></div>'+
+    '<div class="rowk"><span>Centro de treinamento</span><b>Nível '+lvl("centro")+'</b></div>'+
+    '<div class="rowk"><span>Estádio</span><b>'+fmtN(capacity())+' lugares</b></div></div>'+
+    '<button class="btn block gbtn" data-act="tab" data-t="painel">Melhorar estruturas →</button></div>';
+  var per='<div class="card"><h3>Personalização</h3><div class="hb" style="display:flex;gap:10px;align-items:center">'+
+    '<div style="flex:1;min-width:0">'+crestSVG(t.cr,badgesOf(S.me))+'</div>'+
+    '<div style="flex:1;min-width:0"><small style="color:var(--muted)">Cores</small><div>'+cc(cr.c1)+cc(cr.c2)+cc(cr.c3)+'</div></div></div>'+
+    '<button class="btn block gbtn" data-act="tab" data-t="club">Editar escudo →</button></div>';
+  var gal=titlesHTML(S.me).replace('<div class="card">','<div class="card full">');
+  var noticias='<div class="card"><h3>Últimas notícias</h3><div class="lista">'+
+    (lastEvents.length?lastEvents.map(function(l){return '<div><span>'+esc(l.txt)+'</span></div>'}).join(""):'<div><span>Nada ainda. Jogue a primeira rodada.</span></div>')+
+    '</div></div>';
+  var movsH='<div class="card"><h3>Últimas movimentações</h3><div class="lista">'+
+    (movs.length?movs.map(function(l){return '<div><span>'+esc(l.txt)+'</span><b class="'+(l.amt<0?"neg":"pos")+'">'+(l.amt?brl(l.amt):"")+'</b></div>'}).join(""):'<div><span>Nenhuma movimentação ainda.</span></div>')+
+    '</div></div>';
+  return '<div class="hgrid">'+vis+fin+est+per+gal+noticias+movsH+'</div>';
+}
 function drawerHTML(){
   if(!MENU||!S)return "";
   var tabs=[["home","Início"],["painel","Painel"],["liga","Ligas"],["ranking","Ranking"],["squad","Elenco"],["market","Mercado"],["free","Livres"],["club","Clube"]];
@@ -1293,7 +1390,7 @@ function drawerHTML(){
   return '<div class="scrim" data-act="menu"></div><aside class="drawer" aria-label="Menu">'+
     '<div class="dr-head">'+dotT(me)+'<div><b>'+flagOf(S.me)+esc(me.name)+'</b><small>'+esc(S.coach)+'</small></div></div>'+
     tabs.map(function(t){return '<button class="dr-item '+(S.tab===t[0]?"on":"")+'" data-act="tab" data-t="'+t[0]+'"><span>'+t[1]+'</span><span class="chev">›</span></button>'}).join("")+
-    '</aside>';
+    '<div class="dr-foot"><button class="btn ghost block" data-act="logout">Sair da conta</button></div></aside>';
 }
 function cmpHTML(rM,rO){
   function pct(v){return clamp((v-30)/60*100,6,100).toFixed(0)}
@@ -1504,10 +1601,10 @@ function clubEditHTML(){
   return '<div class="card"><h3>Seu clube</h3><div class="field"><label for="cname"><small>Nome do clube</small></label><input id="cname" maxlength="26" value="'+esc(nameVal)+'"></div>'+
     '<div class="field"><label for="pres"><small>Nome do presidente</small></label><input id="pres" maxlength="30" value="'+esc(S.pres||"")+'"></div>'+
     '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+
-    '<p class="note" style="margin:10px 0 6px">Formato</p><div class="chips">'+chips("sh",SHAPES)+'</div>'+
-    '<p class="note" style="margin:10px 0 6px">Divisão do campo</p><div class="chips">'+chips("ly",LAYOUTS)+'</div>'+
-    '<p class="note" style="margin:10px 0 6px">Símbolo</p><div class="chips">'+chips("em",EMBLEMS)+'</div>'+
-    '<p class="note" style="margin:10px 0 6px">Cores</p><div class="colors">'+colorIn("cc1","Campo",cur.c1)+colorIn("cc2","Detalhes",cur.c2)+colorIn("cc3","Símbolo e borda",cur.c3)+'</div>'+
+    '<div class="shgrid"><div class="card"><h3>Formato do escudo</h3><div class="chips">'+chips("sh",SHAPES)+'</div></div>'+
+    '<div class="card"><h3>Divisões do escudo</h3><div class="chips">'+chips("ly",LAYOUTS)+'</div></div>'+
+    '<div class="card full"><h3>Símbolos e emblemas</h3><div class="chips">'+chips("em",EMBLEMS)+'</div></div>'+
+    '<div class="card"><h3>Cores</h3><div class="colors">'+colorIn("cc1","Campo",cur.c1)+colorIn("cc2","Detalhes",cur.c2)+colorIn("cc3","Símbolo e borda",cur.c3)+'</div></div></div>'+
     '<button class="btn block" data-act="saveclub" style="margin-top:12px">Salvar clube</button></div>';
 }
 function pviewHTML(){
@@ -1534,7 +1631,10 @@ function render(){
   var views={home:homeHTML,painel:painelHTML,liga:ligaHTML,ranking:rankingPageHTML,squad:squadHTML,market:marketHTML,free:freeHTML,club:clubHTML,admin:adminHTML};
   var fn=views[S.tab]||homeHTML;
   if(S.tab==="admin"&&!isOwner())fn=homeHTML;
-  app.innerHTML=headerHTML()+'<main class="wrap">'+fn()+'</main>'+drawerHTML()+bottomNavHTML();
+  var home=S.tab==="home"&&TP===null&&S.round<30;
+  var hdr=home?topHTML()+heroHTML()+htabsHTML():headerHTML();
+  var body=fn();if(home)body=homeGridHTML()+body;
+  app.innerHTML=hdr+'<main class="wrap">'+body+'</main>'+drawerHTML()+bottomNavHTML();
   document.body.classList.toggle("prof-white",TP!==null);
 }
 function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("show")},2400)}
