@@ -1293,7 +1293,7 @@ function loadTeams(c){
 function admStructsHTML(){
   if(!ADMT)return '<button class="mini" data-act="adm-teams">Carregar times</button>';
   if(!ADMT.length)return '<p class="note">Nenhum time cadastrado.</p>';
-  return ADMT.map(function(t){
+  return '<button class="mini" data-act="adm-teams" style="margin-bottom:8px">Atualizar lista</button>'+ADMT.map(function(t){
     var x=t.st||{},me=ACC&&t.uid===ACC.id;
     return '<div class="kv" style="align-items:flex-start"><span><b>'+esc(t.name)+'</b>'+(me?' <small>(seu time)</small>':'')+'<br><small>Presidente: '+esc(t.pres||"não informado")+'</small><br><small>Base '+(x.base|0)+' · Fisio '+(x.fisio|0)+' · Centro '+(x.centro|0)+' · Estádio '+(x.stadium|0)+' · Torcida '+fmtN(t.fans||0)+'</small></span></div>';
   }).join("");
@@ -1308,7 +1308,7 @@ function admTeamsListHTML(q){
 }
 function adminTeamsHTML(){
   if(!ADMT)return '<button class="mini" data-act="adm-teams">Carregar times</button>';
-  return '<input class="inp" id="adm-tsearch" type="search" placeholder="Buscar time pelo nome" style="width:100%;margin-bottom:8px" aria-label="Buscar time">'+
+  return '<button class="mini" data-act="adm-teams" style="margin-bottom:8px">Atualizar lista</button><input class="inp" id="adm-tsearch" type="search" placeholder="Buscar time pelo nome" style="width:100%;margin-bottom:8px" aria-label="Buscar time">'+
     '<div class="rowx" style="margin-bottom:8px"><input class="inp" id="adm-tamt" type="number" placeholder="Valor (R$)" aria-label="Valor"></div>'+
     '<div id="adm-tlist">'+admTeamsListHTML("")+'</div>';
 }
@@ -1419,7 +1419,7 @@ function act(a,el){
   if(a.indexOf("adm-")===0&&!isOwner())return;
   if(a==="tab"){MENU=false;PV=0;TP=null;S.tab=el.getAttribute("data-t");conf=null;confReset=false;render();window.scrollTo(0,0);save();return}
   if(a==="tac"){S.tac=el.getAttribute("data-k");save();render();return}
-  if(a==="adm-on"){S.admin=true;S.tab="admin";render();window.scrollTo(0,0);save();return}
+  if(a==="adm-on"){S.admin=true;S.tab="admin";render();window.scrollTo(0,0);save();var c0=getSb();if(c0)loadTeams(c0).then(function(){render()}).catch(function(){});return}
   if(a==="adm-off"){S.admin=false;S.infinite=false;S.tab="club";render();window.scrollTo(0,0);save();return}
   if(a==="adm-inf"){S.infinite=!S.infinite;save();render();return}
   if(a==="adm-money"){var dv=+el.getAttribute("data-v");S.money+=dv;addLog("Admin: crédito",dv);save();render();return}
