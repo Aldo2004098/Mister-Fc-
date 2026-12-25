@@ -1339,7 +1339,20 @@ function ligaHTML(){
   return '<div class="card"><h3>Escolha a liga</h3><div class="lgbar"><select id="lgc" aria-label="País">'+opts+'</select><select id="lgd" aria-label="Divisão">'+divs+'</select></div></div>'+
     champsHTML()+rankingHTML()+cupHTML()+tableCard(k)+
     '<div class="card"><h3>Última rodada</h3>'+lastHTML+'</div>'+
-    '<div class="card"><h3>Próxima rodada · 21:00</h3>'+nextHTML+'</div>';
+    '<div class="card"><h3>Próxima rodada · 21:00</h3>'+nextHTML+'</div>'+euLeaguesHTML();
+}
+function euLeaguesHTML(){
+  if(!S.eu||!S.eu.mem)return '';
+  var head='<div class="card"><h3>Ligas europeias</h3><p class="note">Só para acompanhar. Os times europeus não podem ser escolhidos. Rodada '+Math.max(1,S.eu.r)+' de 30, jogada às 18:00.</p></div>';
+  return head+Object.keys(S.eu.mem).map(function(key){
+    var m=S.eu.mem[key],tb=S.eu.tb[key];
+    var rows=m.map(function(id,i){return {id:id,r:tb[i]}}).sort(function(a,b){
+      return (b.r[0]-a.r[0])||((b.r[5]-b.r[6])-(a.r[5]-a.r[6]))||(b.r[5]-a.r[5]);
+    });
+    return '<div class="card"><h3>'+esc(leagueName(key))+'</h3>'+rows.map(function(x,i){
+      return '<div class="kv"><span>'+(i+1)+'. '+flagOf(x.id)+esc(tname(x.id))+'</span><b>'+x.r[0]+' pts · '+x.r[1]+' J · SG '+(x.r[5]-x.r[6])+'</b></div>';
+    }).join("")+'</div>';
+  }).join("");
 }
 function painelHTML(){
   var k=myKey(),t=leagueTable(k),row=t.find(function(x){return x.id===S.me}),pos=t.findIndex(function(x){return x.id===S.me})+1;
