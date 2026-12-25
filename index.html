@@ -1237,12 +1237,14 @@ function lineCard(title,vals,kind){
 }
 var TAKEN=null;
 function loadTaken(){
-  var c=getSb();if(!c)return;
-  c.from("claimed_teams").select("team_id,user_id").then(function(r){
-    if(r.error)return;
-    var m={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id});
-    TAKEN=m;render();
-  });
+  try{
+    var c=getSb();if(!c)return;
+    c.from("claimed_teams").select("team_id,user_id").then(function(r){
+      if(r.error)return;
+      var m={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id});
+      TAKEN=m;render();
+    }).catch(function(){});
+  }catch(e){}
 }
 function startHTML(){
   if(!ACC)return loginHTML();
