@@ -1521,7 +1521,7 @@ function squadHTML(){
 function tableCard(k){
   var t=leagueTable(k);
   var rows=t.map(function(x,n){
-    return '<tr class="'+(x.id===S.me?"me":"")+(n<2?" zone":"")+(n>13?" down":"")+'"><td>'+(n+1)+'</td><td><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+flagOf(x.id)+esc(tname(x.id))+'</button></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+(x.r[5]-x.r[6])+'</td><td><b>'+x.r[0]+'</b></td></tr>';
+    return '<tr class="'+(x.id===S.me?"me":"")+(n<2?" zone":"")+(n>13?" down":"")+'"><td>'+(n+1)+'</td><td><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+esc(tname(x.id))+'</button></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+(x.r[5]-x.r[6])+'</td><td><b>'+x.r[0]+'</b></td></tr>';
   }).join("");
   return '<div class="card tcard"><h3>Classificação · '+esc(leagueName(k))+'</h3><div class="scroll"><table><thead><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
