@@ -358,6 +358,10 @@ body{background:var(--bg);padding-bottom:76px}
 .dr-banner img{display:block;width:100%;height:auto}
 .dr-foot2{padding:14px}
 .dr-foot2 .btn{background:linear-gradient(90deg,#a3141a,#d9382c);text-transform:uppercase}
+
+.lglist{max-height:260px;overflow-y:auto;margin-top:8px;display:grid;gap:6px}
+.lgitem{text-align:left;border:1px solid var(--line);background:var(--surface2);color:#fff;border-radius:8px;padding:9px 10px;font:600 .9rem var(--body);cursor:pointer}
+.lgitem.on{background:#d9382c;border-color:#d9382c}
 </style>
 </head>
 <body>
@@ -1534,6 +1538,16 @@ function profileHTML(){
     '<div class="card tcard"><h3>Última rodada</h3>'+lastTxt+'</div>'+
     titlesHTML(TP)+structViewHTML(structsOf(TP),TP);
 }
+function lgAll(){var out=[];ALL_COUNTRIES.forEach(function(c,ci){for(var d=1;d<=5;d++)out.push({k:ci+"-"+d,label:c+" · "+d+"ª Divisão",c:c})});return out}
+function lgListHTML(q){
+  var f=(q||"").trim().toLowerCase(),cur=S.vk||myKey();
+  var list=lgAll().filter(function(x){return !f||x.label.toLowerCase().indexOf(f)>=0});
+  if(!list.length)return '<p class="note">Nenhuma liga com esse nome.</p>';
+  return list.map(function(x){return '<button class="lgitem '+(x.k===cur?"on":"")+'" data-act="lg-pick" data-k="'+x.k+'">'+(FLAG_BY_NAME[x.c]||"")+' '+esc(x.label)+'</button>'}).join("");
+}
+function searchLigaHTML(){
+  return '<div class="card"><h3>Pesquisar liga</h3><input id="lgq" class="inp" type="search" placeholder="Buscar: Brasil, França, 2ª divisão..." aria-label="Pesquisar liga" style="width:100%"><div id="lglist" class="lglist">'+lgListHTML("")+'</div></div>';
+}
 function ligaHTML(){
   if(TP!==null)return profileHTML();
   var k=S.vk||myKey(),p=k.split("-");
@@ -1544,8 +1558,8 @@ function ligaHTML(){
   var nextHTML=next.length?next.map(function(r){return '<div class="fx '+(r[0]===S.me||r[1]===S.me?"me":"")+'"><span>'+esc(tname(r[0]))+'</span><b>x</b><span>'+esc(tname(r[1]))+'</span></div>'}).join(""):'<p class="note">Temporada encerrada.</p>';
   var ligaCard='<div class="card lgcard"><div class="lgtop"><span class="flagbig">'+(FLAG_BY_NAME[ALL_COUNTRIES[+p[0]]]||"")+'</span><div><small>Campeonato</small><b>'+esc(leagueName(k).replace("Liga ",""))+'</b><small>Temporada '+S.season+'</small></div></div>'+
     '<div class="lginfo"><div><small>Formato</small><b>Pontos corridos</b></div><div><small>Rodadas</small><b>30 rodadas</b></div></div></div>';
-  return ligaCard+'<div class="card"><h3>Escolha a liga</h3><div class="lgbar"><select id="lgc" aria-label="País">'+opts+'</select><select id="lgd" aria-label="Divisão">'+divs+'</select></div></div>'+
-    champsHTML()+rankingHTML()+cupHTML()+tableCard(k)+
+  return tableCard(k)+searchLigaHTML()+ligaCard+'<div class="card"><h3>Escolha a liga</h3><div class="lgbar"><select id="lgc" aria-label="País">'+opts+'</select><select id="lgd" aria-label="Divisão">'+divs+'</select></div></div>'+
+    champsHTML()+rankingHTML()+cupHTML()+
     '<div class="card"><h3>Última rodada</h3>'+lastHTML+'</div>'+
     '<div class="card"><h3>Próxima rodada · 21:00</h3>'+nextHTML+'</div>';
 }
@@ -1759,6 +1773,7 @@ function act(a,el){
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
     CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};save();render();toast("Clube atualizado.");return;
   }
+  if(a==="lg-pick"){S.vk=el.getAttribute("data-k");save();render();window.scrollTo(0,0);return}
   if(a==="friendly"){friendlyPlay();return}
   if(a==="sale"){S.sale=S.sale||[];var si=S.sale.indexOf(id);if(si>=0)S.sale.splice(si,1);else S.sale.push(id);save();render();return}
   if(a==="pview"){PV=id;render();window.scrollTo(0,0);return}
@@ -1864,6 +1879,7 @@ document.addEventListener("change",function(e){
 });
 document.addEventListener("input",function(e){
   if(e.target.id==="adm-tsearch"){var tl=document.getElementById("adm-tlist");if(tl)tl.innerHTML=admTeamsListHTML(e.target.value);return}
+  if(e.target.id==="lgq"){var ll=document.getElementById("lglist");if(ll)ll.innerHTML=lgListHTML(e.target.value);return}
   if(e.target.id==="champq"){var cl=document.getElementById("champlist");if(cl)cl.innerHTML=champsListHTML(e.target.value);return}
   if(e.target.id==="cname")CLUB.name=e.target.value;
 });
