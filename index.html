@@ -310,9 +310,12 @@ function genWorld(){
   WORLD={teams:teams,leagues:leagues};
   return WORLD;
 }
+var REALS=null;
+function realOf(id){return isOwner()&&REALS&&id!==(S&&S.me)?REALS[id]:null}
 function T(id){
   var t=genWorld().teams[id];
   if(S&&id===S.me)return Object.assign({},t,{name:S.name||t.name,cr:(S.crest&&typeof S.crest==="object")?S.crest:t.cr});
+  var rl=realOf(id);if(rl)return Object.assign({},t,{name:rl.name});
   return t;
 }
 function tname(id){return T(id).name}
@@ -458,6 +461,7 @@ function matchGate(rt,host){var mine=host===S.me,cap=mine?capacity():CAPS[0],p=m
 function ticketCardHTML(){var p=ticketPrice();return '<div class="card"><h3>Ingresso</h3><div class="kv" style="align-items:center"><span><b>Preço do ingresso</b><br><small>Mais caro reduz o público. Mais barato enche o estádio.</small></span><span class="rowx"><button class="mini" data-act="ticket" data-d="-5">−5</button><b>R$ '+p+'</b><button class="mini" data-act="ticket" data-d="5">+5</button></span></div></div>';}
 function structsOf(id){
   if(id===S.me)return {base:lvl("base"),fisio:lvl("fisio"),centro:lvl("centro"),stadium:lvl("stadium")};
+  var rl=realOf(id);if(rl){var rs=rl.st||{};return {base:rs.base|0,fisio:rs.fisio|0,centro:rs.centro|0,stadium:rs.stadium|0}}
   return {base:0,fisio:0,centro:0,stadium:0};
 }
 function structViewHTML(st,id){
@@ -1255,7 +1259,10 @@ var ADMT=null;
 function loadTeams(c){
   return c.from("games").select("user_id,state,bonus").then(function(r){
     if(r.error)throw r.error;
-    ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
+    REALS={};
+    ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");
+      if(st.me!=null&&row.user_id!==(ACC&&ACC.id))REALS[st.me]={name:st.name||tname(st.me),st:st.st||{}};
+      return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
   });
 }
 function admTeamsListHTML(q){
@@ -1409,7 +1416,7 @@ function act(a,el){
     S.money-=cost;S.st[k]=l+1;addLog("Melhoria: "+k+" (nível "+(l+1)+")",-cost);save();render();return;
   }
   if(a==="ticket"){var np=ticketPrice()+(+el.getAttribute("data-d"));if(np<5){toast("Preço mínimo: R$ 5.");return}if(np>100){toast("Preço máximo: R$ 100.");return}S.ticket=np;save();render();return}
-  if(a==="tprof"){TP=id;render();window.scrollTo(0,0);return}
+  if(a==="tprof"){var gs=isOwner()&&getSb();if(gs){loadTeams(gs).then(function(){TP=id;render();window.scrollTo(0,0)}).catch(function(){TP=id;render();window.scrollTo(0,0)});return}TP=id;render();window.scrollTo(0,0);return}
   if(a==="jr-promo"){
     var jp=S.jr.find(function(x){return x.id===id});
     if(!jp)return;
