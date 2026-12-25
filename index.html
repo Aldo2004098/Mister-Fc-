@@ -1262,8 +1262,16 @@ function loadTeams(c){
     REALS={};
     ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");
       if(st.me!=null&&row.user_id!==(ACC&&ACC.id))REALS[st.me]={name:st.name||tname(st.me),st:st.st||{},pres:st.pres||""};
-      return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0}});
+      return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0,st:st.st||{},pres:st.pres||"",fans:st.fans||0}});
   });
+}
+function admStructsHTML(){
+  if(!ADMT)return '<button class="mini" data-act="adm-teams">Carregar times</button>';
+  if(!ADMT.length)return '<p class="note">Nenhum time cadastrado.</p>';
+  return ADMT.map(function(t){
+    var x=t.st||{},me=ACC&&t.uid===ACC.id;
+    return '<div class="kv" style="align-items:flex-start"><span><b>'+esc(t.name)+'</b>'+(me?' <small>(seu time)</small>':'')+'<br><small>Presidente: '+esc(t.pres||"não informado")+'</small><br><small>Base '+(x.base|0)+' · Fisio '+(x.fisio|0)+' · Centro '+(x.centro|0)+' · Estádio '+(x.stadium|0)+' · Torcida '+fmtN(t.fans||0)+'</small></span></div>';
+  }).join("");
 }
 function admTeamsListHTML(q){
   var f=(q||"").trim().toLowerCase();
@@ -1320,7 +1328,7 @@ function adminHTML(){
     '<input class="inp n" id="adm-age" type="number" value="24" min="16" max="40" title="Idade">'+
     '<button class="btn" data-act="adm-add">Criar jogador</button></div></div>'+
     '<div class="card"><h3>Elenco ('+TT.length+')</h3><div class="rowx" style="margin-bottom:8px"><button class="mini" data-act="adm-rest">Zerar energia e lesões</button></div>'+rows+'</div>'+
-    '<div class="card"><h3>Dar dinheiro a um time</h3><p class="note">O valor entra no caixa do time quando o jogador entrar de novo.</p>'+adminTeamsHTML()+'</div>'+
+    '<div class="card"><h3>Estruturas dos times</h3><p class="note">Estado salvo de cada conta cadastrada.</p>'+admStructsHTML()+'</div>'+'<div class="card"><h3>Dar dinheiro a um time</h3><p class="note">O valor entra no caixa do time quando o jogador entrar de novo.</p>'+adminTeamsHTML()+'</div>'+
     '<button class="btn ghost block" data-act="adm-off">Desativar modo admin</button>';
 }
 function structHTML(){
