@@ -1137,7 +1137,7 @@ function stepMatch(){
 }
 function finishMatch(){
   clearTimeout(MV.t);MV.m=90;MV.done=true;paintMatch();
-  var md=MV.d;if(md&&!md.saved){md.saved=true;S.mhist=(S.mhist||[]).concat([{tag:md.tag||"",hn:md.hn||"",an:md.an||"",hg:md.hg,ag:md.ag,att:md.att!=null?md.att:null}]).slice(-200);save()}
+  var md=MV.d;if(md&&!md.saved){md.saved=true;S.mhist=(S.mhist||[]).concat([{tag:md.tag||"",kind:histKind({tag:md.tag}),hn:md.hn||"",an:md.an||"",hg:md.hg,ag:md.ag,att:md.att!=null?md.att:null}]).slice(-200);save()}
   if(AUTO){clearTimeout(AUTOF);AUTOF=setTimeout(closeMatch,4000)}
 }
 function closeMatch(){
@@ -1259,10 +1259,23 @@ function buildStadium(hc,ac){
   s+='<polygon points="'+st+'" fill="#cfd3da"/><polygon points="'+pts+'" fill="#3f9a4f"/>';
   s+=line([52.5,0],[52.5,68])+'<polyline points="'+circ.join(" ")+'" fill="none" stroke="#fff" stroke-width="1"/>';
   s+=box([[0,13.8],[16.5,13.8],[16.5,54.2],[0,54.2]])+box([[105,13.8],[88.5,13.8],[88.5,54.2],[105,54.2]]);
-  for(var i=0;i<22;i++){var col=i<11?hc:ac;
-    s+='<g class="pl" id="p'+i+'"><g class="hop"><circle cy="-6" r="2.2" fill="#f2c9a0"/><rect x="-2.6" y="-3.8" width="5.2" height="6" rx="1.5" fill="'+col+'" stroke="#111" stroke-width=".4"/></g></g>';}
+  var SKIN="#f2c9a0",HAIR="#2a1c12";
+  for(var i=0;i<22;i++){var col=i<11?hc:ac,k=i%11;
+    s+='<g class="pl" id="p'+i+'"><ellipse cx="0" cy="0.4" rx="2.6" ry="0.9" fill="#000" opacity=".28"/><g class="hop">'+
+      '<rect x="-1.9" y="-3.6" width="1.4" height="3.6" rx=".5" fill="#1b1b1b"/><rect x=".5" y="-3.6" width="1.4" height="3.6" rx=".5" fill="#1b1b1b"/>'+
+      '<rect x="-2.1" y="-5.4" width="4.2" height="2.2" rx=".5" fill="#f5f5f5" stroke="#111" stroke-width=".2"/>'+
+      '<path d="M-2.3 -8.6 Q0 -9.4 2.3 -8.6 L2.6 -5.4 L-2.6 -5.4Z" fill="'+col+'" stroke="#111" stroke-width=".3"/>'+
+      '<line x1="-2.3" y1="-8.4" x2="-3.4" y2="-5.6" stroke="'+col+'" stroke-width="1.1" stroke-linecap="round"/><line x1="2.3" y1="-8.4" x2="3.4" y2="-5.6" stroke="'+col+'" stroke-width="1.1" stroke-linecap="round"/>'+
+      '<circle cy="-10.6" r="1.5" fill="'+SKIN+'"/><path d="M-1.5 -11.1 Q0 -13.2 1.5 -11.1 Q0 -11.9 -1.5 -11.1Z" fill="'+HAIR+'"/>'+
+      '<text x="0" y="-6.2" font-size="2.2" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">'+(k+1)+'</text>'+
+      '</g></g>';}
   for(var c=0;c<2;c++){
-    s+='<g class="pl" id="c'+c+'"><g class="hop"><circle cy="-7" r="2.3" fill="#f2c9a0"/><rect x="-2.8" y="-4.5" width="5.6" height="7" rx="1.5" fill="#333"/><line id="al'+c+'" x1="-2.8" y1="-3" x2="-5" y2="0" stroke="#333" stroke-width="1.4"/><line id="ar'+c+'" x1="2.8" y1="-3" x2="5" y2="0" stroke="#333" stroke-width="1.4"/></g></g>';}
+    s+='<g class="pl" id="c'+c+'"><ellipse cx="0" cy="0.4" rx="2.6" ry="0.9" fill="#000" opacity=".28"/><g class="hop">'+
+      '<rect x="-1.9" y="-3.6" width="1.4" height="3.6" rx=".5" fill="#111"/><rect x=".5" y="-3.6" width="1.4" height="3.6" rx=".5" fill="#111"/>'+
+      '<path d="M-2.3 -8.6 Q0 -9.4 2.3 -8.6 L2.6 -4.6 L-2.6 -4.6Z" fill="#222" stroke="#111" stroke-width=".3"/>'+
+      '<line id="al'+c+'" x1="-2.3" y1="-8.4" x2="-3.6" y2="-5.6" stroke="#222" stroke-width="1.1" stroke-linecap="round"/><line id="ar'+c+'" x1="2.3" y1="-8.4" x2="3.6" y2="-5.6" stroke="#222" stroke-width="1.1" stroke-linecap="round"/>'+
+      '<circle cy="-10.6" r="1.5" fill="'+SKIN+'"/><path d="M-1.5 -11.1 Q0 -13.2 1.5 -11.1 Q0 -11.9 -1.5 -11.1Z" fill="'+HAIR+'"/>'+
+      '</g></g>';}
   s+='<g class="pl" id="ball"><circle r="1.6" fill="#fff" stroke="#111" stroke-width=".6"/></g></svg>';
   var w=document.createElement("div");w.innerHTML=s;return w.firstElementChild;
 }
@@ -1468,11 +1481,15 @@ function rankTier(l,c){
   if(l>=1||c>=1)return {n:"Nível mediano",o:1};
   return null;
 }
+function histKind(m){var t=String(m.tag||"");return m.kind||(t.indexOf("Amistoso")===0?"Amistoso":t.indexOf("Liga")===0?"Liga":"Copa")}
+function histCard(m){return '<div class="card"><div class="kv"><span>'+esc(m.tag)+'</span></div><div class="kv"><b>'+esc(m.hn)+" "+m.hg+" × "+m.ag+" "+esc(m.an)+'</b></div>'+(m.att!=null?'<p class="note">Público '+fmtN(m.att)+'</p>':"")+'</div>'}
 function histPageHTML(){
-  var L=(S.mhist||[]).slice().reverse();
+  var all=(S.mhist||[]).slice().reverse();
   var head='<h2 style="margin:12px 0 8px">Histórico de partidas</h2>';
-  if(!L.length)return head+'<p class="note">Nenhuma partida jogada ainda. As partidas aparecem aqui depois do apito final.</p>';
-  return head+L.map(function(m){return '<div class="card"><div class="kv"><span>'+esc(m.tag)+'</span></div><div class="kv"><b>'+esc(m.hn)+" "+m.hg+" × "+m.ag+" "+esc(m.an)+'</b></div>'+(m.att!=null?'<p class="note">Público '+fmtN(m.att)+'</p>':"")+'</div>'}).join("")
+  if(!all.length)return head+'<p class="note">Nenhuma partida jogada ainda. As partidas aparecem aqui depois do apito final.</p>';
+  var fr=all.filter(function(m){return histKind(m)==="Amistoso"}).slice(0,10), ot=all.filter(function(m){return histKind(m)!=="Amistoso"}).slice(0,10);
+  return head+'<h3 style="margin:8px 0">Últimos amistosos</h3>'+(fr.length?fr.map(histCard).join(""):'<p class="note">Nenhum amistoso jogado ainda.</p>')+
+    '<h3 style="margin:14px 0 8px">Liga e Copa</h3>'+(ot.length?ot.map(histCard).join(""):'<p class="note">Nenhuma partida de liga ou copa ainda.</p>');
 }
 function rankingPageHTML(){return "<h2 style=\"margin:12px 0 8px\">Ranking de clubes</h2>"+rankingHTML()}
 function rankingHTML(){
