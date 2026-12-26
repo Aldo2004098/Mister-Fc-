@@ -173,7 +173,7 @@ body.prof-white .clubbar .who small,body.prof-white .clubbar .cash small{color:#
 .club b{font:700 1.1rem/1.1 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 
-#match{position:fixed;inset:0;z-index:60;background:#fff;color:var(--ink);display:none;flex-direction:column;
+#match{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:none;flex-direction:column;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   background-image:radial-gradient(circle at 50% 118%,transparent 90px,rgba(255,255,255,.08) 91px 93px,transparent 94px)}
 #match.open{display:flex}
@@ -1034,7 +1034,7 @@ function playLeague(){
 /* ---------- partida ao vivo ---------- */
 function openMatch(d){
   d.evs=d.evs.slice().sort(function(a,b){return a.m-b.m});
-  busy=true;MV={d:d,m:0,speed:1000,t:null,done:false,cd:3,shown:[],ri:0};
+  busy=true;MV={d:d,m:0,speed:10000,t:null,done:false,cd:3,shown:[],ri:0};
   $("#match").classList.add("open");paintMatch();countdown();
 }
 /* contagem 3-2-1 de 5 segundos antes do apito */
@@ -1126,7 +1126,7 @@ function paintMatch(){
     '<div class="stadhost"></div><div class="feed"><div class="wrap">'+(feed||'<div class="ev"><span class="m">0\'</span><span>Bola rolando!</span></div>')+res+'</div></div>'+
     '<div class="wrap"><div class="ctl">'+
       (MV.done?'<button class="btn gold" data-act="mclose">Continuar</button>':
-        '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>500?1:4)+'</button>')+
+        '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>5000?1:4)+'</button>')+
     '</div></div>';
   mountStadium();
 }
@@ -1948,7 +1948,7 @@ document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var a=el.getAttribute("data-act");
   if(a==="mclose"){closeMatch();return}
-  if(a==="mspeed"){MV.speed=MV.speed>500?400:1000;runMatch();paintMatch();return}
+  if(a==="mspeed"){MV.speed=MV.speed>5000?2500:10000;runMatch();paintMatch();return}
   if(a==="auto"){AUTO=!AUTO;S.auto=AUTO;save();render();return}
   if(a==="mskip"){finishMatch();return}
   act(a,el);
