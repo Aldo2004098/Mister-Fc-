@@ -451,8 +451,9 @@ function publishCrest(){
     var c=getSb();if(!c||!ACC||!S||S.me==null)return;
     var cr=T(S.me).cr;
     if(!cr)return;
-    CRESTS[S.me]={name:S.name||"",cr:cr};
-    c.from("claimed_teams").update({crest:cr,team_name:S.name||""}).eq("team_id",S.me).eq("user_id",ACC.id).then(function(r){if(r&&r.error)console.warn("crest",r.error)}).catch(function(){});
+    var st={base:lvl("base"),fisio:lvl("fisio"),centro:lvl("centro"),stadium:lvl("stadium")};
+    CRESTS[S.me]={name:S.name||"",cr:cr,st:st};
+    c.from("claimed_teams").update({crest:cr,team_name:S.name||"",st:st}).eq("team_id",S.me).eq("user_id",ACC.id).then(function(r){if(r&&r.error)console.warn("crest",r.error)}).catch(function(){});
   }catch(e){}
 }
 function tname(id){return T(id).name}
@@ -649,6 +650,7 @@ function matchGate(rt,host){var mine=host===S.me,cap=mine?capacity():CAPS[0],p=m
 function ticketCardHTML(){var p=ticketPrice();return '<div class="card"><h3>Ingresso</h3><div class="kv" style="align-items:center"><span><b>Preço do ingresso</b><br><small>Mais caro reduz o público. Mais barato enche o estádio.</small></span><span class="rowx"><button class="mini" data-act="ticket" data-d="-5">−5</button><b>R$ '+p+'</b><button class="mini" data-act="ticket" data-d="5">+5</button></span></div></div>';}
 function structsOf(id){
   if(id===S.me)return {base:lvl("base"),fisio:lvl("fisio"),centro:lvl("centro"),stadium:lvl("stadium")};
+  var pub=CRESTS[id];if(pub&&pub.st)return {base:pub.st.base|0,fisio:pub.st.fisio|0,centro:pub.st.centro|0,stadium:pub.st.stadium|0};
   var rl=realOf(id);if(rl){var rs=rl.st||{};return {base:rs.base|0,fisio:rs.fisio|0,centro:rs.centro|0,stadium:rs.stadium|0}}
   return {base:0,fisio:0,centro:0,stadium:0};
 }
@@ -719,7 +721,7 @@ function pushRemote(){
   var uid=ACC.id,snap=JSON.stringify(S);
   pushT=setTimeout(function(){
     var c=getSb();if(!c)return;
-    c.from("games").upsert({user_id:uid,state:snap,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error}).catch(function(){toast("Não consegui salvar online. Verifique a conexão.")});
+    c.from("games").upsert({user_id:uid,state:snap,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error;publishCrest()}).catch(function(){toast("Não consegui salvar online. Verifique a conexão.")});
   },600);
 }
 function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(toHex)}
@@ -1429,9 +1431,9 @@ var TAKEN=null;
 function loadTaken(){
   try{
     var c=getSb();if(!c)return;
-    c.from("claimed_teams").select("team_id,user_id,crest,team_name").then(function(r){
+    c.from("claimed_teams").select("team_id,user_id,crest,team_name,st").then(function(r){
       if(r.error)return;
-      var m={},cm={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id;if(x.crest&&x.user_id!==(ACC&&ACC.id))cm[x.team_id]={name:x.team_name||"",cr:x.crest}});
+      var m={},cm={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id;if((x.crest||x.st)&&x.user_id!==(ACC&&ACC.id))cm[x.team_id]={name:x.team_name||"",cr:x.crest||null,st:x.st||null}});
       TAKEN=m;CRESTS=cm;render();if(S&&S.me!=null&&TAKEN[S.me]===(ACC&&ACC.id))publishCrest();
     }).catch(function(){});
   }catch(e){}
