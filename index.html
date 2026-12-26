@@ -1167,8 +1167,8 @@ function catchUpEU(){
 function autoTick(){
   if(S&&(!S.eu||S.eu.r<roundsPlayedNow(18))){catchUpEU();save()}
   if(S&&!busy&&!RUNNING&&!CATCHING&&Date.now()-BR_SYNC_T>60000){
-    BR_SYNC_T=Date.now();var rb=S.round;CATCHING=true;
-    catchUpShared(roundsPlayedNow(24)).catch(function(){}).then(function(){CATCHING=false;if(S.round!==rb)render()});
+    BR_SYNC_T=Date.now();var before=JSON.stringify([S.round,S.tb[BRK]]);CATCHING=true;
+    catchUpShared(roundsPlayedNow(24)).catch(function(){}).then(function(){CATCHING=false;if(JSON.stringify([S.round,S.tb[BRK]])!==before)render()});
     return;
   }
   if(!AUTO||!S||busy)return;
