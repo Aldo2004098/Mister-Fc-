@@ -115,6 +115,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 th{font:700 .8rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 4px;white-space:nowrap}
 td{padding:7px 4px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
 th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:120px}
+td.clubc{display:flex;align-items:center;gap:8px;min-width:0}
+td.clubc .crest.sm{flex:none}
+td.clubc .linkbtn{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 td b{font-weight:700}
 tr.me td{background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:600}
 tr.zone td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
@@ -1594,7 +1597,7 @@ function squadHTML(){
 function tableCard(k){
   var t=leagueTable(k);
   var rows=t.map(function(x,n){
-    return '<tr class="'+(x.id===S.me?"me":"")+(n<2?" zone":"")+(n>13?" down":"")+'"><td>'+(n+1)+'</td><td><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+esc(tname(x.id))+'</button></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+(x.r[5]-x.r[6])+'</td><td><b>'+x.r[0]+'</b></td></tr>';
+    return '<tr class="'+(x.id===S.me?"me":"")+(n<2?" zone":"")+(n>13?" down":"")+'"><td>'+(n+1)+'</td><td class="clubc"><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+esc(tname(x.id))+'</button></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+(x.r[5]-x.r[6])+'</td><td><b>'+x.r[0]+'</b></td></tr>';
   }).join("");
   return '<div class="card tcard"><h3>Classificação · '+esc(leagueName(k))+'</h3><div class="scroll"><table><thead><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
