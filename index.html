@@ -981,18 +981,24 @@ function addLog(txt,amt){S.log.unshift({s:S.season,r:S.round+1,txt:txt,amt:amt})
 
 /* ---------- liga brasileira compartilhada (banco) ---------- */
 var BRK="0-1",RUNNING=false,BR_SYNC_T=0,CATCHING=false;
+/* divisões compartilhadas: Liga BR + as 5 divisões de Argentina, Uruguai e Chile (mesma rodada) */
+var SHARED=[BRK];[1,2,3].forEach(function(ci){for(var d=1;d<=5;d++)SHARED.push(ci+"-"+d)});
 async function brLoad(){
   var c=getSb();if(!c)return false;
-  var a=await c.from("league_state").select("data,round").eq("divisao",BRK).maybeSingle();
-  if(a.error||!a.data)return false;
+  var a=await c.from("league_state").select("divisao,data,round").in("divisao",SHARED);
+  if(a.error||!a.data||a.data.length!==SHARED.length)return false;
+  var rounds={};
+  a.data.forEach(function(x){S.mem[x.divisao]=x.data.mem;S.tb[x.divisao]=x.data.tb;S.res[x.divisao]=x.data.res;rounds[x.round]=1});
+  if(Object.keys(rounds).length!==1)return false;
+  S.round=a.data[0].round;
   var b=await c.from("league_state").select("data").eq("divisao","_rt").maybeSingle();
-  S.mem[BRK]=a.data.data.mem;S.tb[BRK]=a.data.data.tb;S.res[BRK]=a.data.data.res;S.round=a.data.round;
   if(b.data&&b.data.data&&b.data.data.rt){var keepRt=S.rt[S.me];S.rt=b.data.data.rt.slice();S.rt[S.me]=keepRt}
   return true;
 }
 async function brCommit(k){
   var c=getSb();if(!c)return false;
-  var r=await c.rpc("commit_br_round",{p_expected:k,p_data:{mem:S.mem[BRK],tb:S.tb[BRK],res:S.res[BRK]}});
+  var p={};SHARED.forEach(function(key){p[key]={mem:S.mem[key],tb:S.tb[key],res:S.res[key]}});
+  var r=await c.rpc("commit_shared_round",{p_expected:k,p_data:p});
   return !r.error;
 }
 /* simula uma rodada de uma divisão só com o modelo estatístico (sem partida do usuário) */
@@ -1013,10 +1019,10 @@ async function catchUpShared(R){
   if(!(await brLoad()))return;
   while(S.round<R&&S.round<30){
     var k=S.round;
-    simPoisRound(k,BRK);
+    SHARED.forEach(function(key){simPoisRound(k,key)});
     var done=await brCommit(k);
     if(!done)await brLoad();
-    Object.keys(S.mem).forEach(function(key){if(key!==BRK)simPoisRound(k,key)});
+    Object.keys(S.mem).forEach(function(key){if(SHARED.indexOf(key)<0)simPoisRound(k,key)});
     S.round=k+1;
   }
   save();
@@ -1032,7 +1038,7 @@ async function playLeagueShared(){
   if(await brCommit(k))return mine;
   S=JSON.parse(snap);
   await brLoad();
-  Object.keys(S.mem).forEach(function(key){if(key!==BRK)simPoisRound(k,key)});
+  Object.keys(S.mem).forEach(function(key){if(SHARED.indexOf(key)<0)simPoisRound(k,key)});
   S.round=k+1;
   save();
   toast("A rodada já foi jogada por outro jogador.");
@@ -1167,8 +1173,8 @@ function catchUpEU(){
 function autoTick(){
   if(S&&(!S.eu||S.eu.r<roundsPlayedNow(18))){catchUpEU();save()}
   if(S&&!busy&&!RUNNING&&!CATCHING&&Date.now()-BR_SYNC_T>60000){
-    BR_SYNC_T=Date.now();var before=JSON.stringify([S.round,S.tb[BRK]]);CATCHING=true;
-    catchUpShared(roundsPlayedNow(24)).catch(function(){}).then(function(){CATCHING=false;if(JSON.stringify([S.round,S.tb[BRK]])!==before)render()});
+    BR_SYNC_T=Date.now();var before=JSON.stringify([S.round,SHARED.map(function(k){return S.tb[k]})]);CATCHING=true;
+    catchUpShared(roundsPlayedNow(24)).catch(function(){}).then(function(){CATCHING=false;if(JSON.stringify([S.round,SHARED.map(function(k){return S.tb[k]})])!==before)render()});
     return;
   }
   if(!AUTO||!S||busy)return;
