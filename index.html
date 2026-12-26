@@ -1905,7 +1905,7 @@ function loadTeams(c){
     REALS={};
     ADMT=(r.data||[]).map(function(row){var st=JSON.parse(row.state||"{}");
       if(st.me!=null&&row.user_id!==(ACC&&ACC.id)&&!REALS[st.me])REALS[st.me]={name:st.name||tname(st.me),st:st.st||{},pres:st.pres||""};
-      return {uid:row.user_id,name:(st.me!=null?tname(st.me):"Time"),money:st.money||0,bonus:row.bonus||0,st:st.st||{},pres:st.pres||"",fans:st.fans||0}});
+      return {uid:row.user_id,name:(st.name||(st.me!=null?tname(st.me):"Time")),money:st.money||0,bonus:row.bonus||0,st:st.st||{},pres:st.pres||"",fans:st.fans||0}});
   });
 }
 function admStructsHTML(){
