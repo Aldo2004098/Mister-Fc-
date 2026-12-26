@@ -193,6 +193,33 @@ body.prof-white .clubbar .who small,body.prof-white .clubbar .cash small{color:#
 .stadsvg .cel .hop{animation:hop .5s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.stadsvg .cel .hop{animation:none}}
+.ms-head{background:radial-gradient(ellipse at 50% -20%,#2d4f99 0%,#0c1a3b 55%,#070f24 100%);color:#fff;padding:14px 14px 12px;border-bottom:1px solid #1d2f57}
+.ms-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.ms-team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.ms-team b{font:700 .95rem/1.1 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.ms-box{background:#0b1a3a;border:1px solid #2f5aa8;border-radius:14px;padding:6px 14px;text-align:center;min-width:112px}
+.ms-box .sc{font:800 2.8rem/1 var(--display);color:#fff}
+.ms-box .st{font:700 .7rem var(--display);letter-spacing:.08em;color:#ffd24a;text-transform:uppercase;margin-top:2px}
+.ms-info{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:10px;font:600 .76rem var(--display);color:#cfe0ff}
+.ms-wrap{flex:1;min-height:0;overflow-y:auto;padding-bottom:8px}
+.ms-card{margin:12px 12px 0;background:rgba(127,127,127,.06);border:1px solid var(--line);border-radius:16px;padding:12px}
+.ms-card h4{margin:0 0 10px;font:700 .95rem var(--display);text-transform:uppercase;letter-spacing:.04em}
+.ms-pitch svg{width:100%;height:auto;display:block;border-radius:10px}
+.stat{margin-top:10px}
+.stat .lbl{font:700 .72rem var(--display);text-transform:uppercase;letter-spacing:.04em;opacity:.85;text-align:center}
+.stat .vals{display:grid;grid-template-columns:1fr 1fr;align-items:center;font:800 1.3rem var(--display);text-align:center}
+.stat .vals span:nth-child(2){display:none}
+.stat .bb{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:6px}
+.stat .bb i{display:block;height:100%}
+.ev2{display:grid;grid-template-columns:44px 22px 1fr;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.ev2:first-child{border-top:0}
+.ev2 .mb{font:800 .9rem var(--display);background:#1a2f5e;color:#fff;border-radius:8px;text-align:center;padding:4px 0}
+.ev2.goal .mb{background:var(--accent)}
+.ev2.red .mb,.ev2.card .mb{background:#c9a227}
+.ev2 .ic{line-height:1.4;font-size:.9rem}
+.ev2.jg .tx{opacity:.7}
+.ms-ctl{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.ms-ctl .btn{width:100%}
 .clock{text-align:center;font:700 1.1rem var(--display);letter-spacing:.1em;color:var(--accent)}
 .prog{height:4px;background:var(--line);border-radius:2px;margin:8px 0 10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--gold)}
@@ -898,7 +925,7 @@ function sim(H,A,wantEv){
     if(Math.random()<0.6){var pi=Math.random()<0.5?0:1,pf=on(pi).filter(function(p){return p.pos!=="GOL"});
       if(pf.length>1){var p1=pick(pf),p2=pick(pf.filter(function(p){return p!==p1})),pr=Math.random();
         var px=pr<0.3?p1.name+" toca para "+p2.name+", que avança pela "+pick(["direita","esquerda","meio"])+".":pr<0.5?p1.name+" tenta o drible, mas a defesa recompõe.":pr<0.7?p2.name+" cruza na área e a zaga afasta.":pr<0.85?"Bola perdida no meio-campo: "+p1.name+" erra o passe.":"Falta de "+p1.name+" em "+p2.name+". O jogo para por um instante.";
-        ev(m,"jg",pi,px)}}
+        ev(m,px.indexOf("Falta")===0?"falta":"jg",pi,px)}}
     if(Math.random()>0.3)continue;
     var a3=Math.pow(r[0].mid,3),b3=Math.pow(r[1].mid,3);
     var i=Math.random()<a3/(a3+b3)?0:1,j=1-i;
@@ -1224,30 +1251,83 @@ function autoTick(){
   if(h===21&&S.round<30&&S.leagueDay!==todayKey()&&todayKey()>=LEAGUE_START){playRound("league");return}
 }
 function mcrest(id){if(id==null)return '';var t=T(id);return t&&t.cr?'<span class="crest mc">'+crestSVG(t.cr,badgesOf(id))+'</span>':''}
+var EVICON={goal:"⚽",ch:"🎯",red:"🟥",card:"🟨",sub:"⇄",ht:"⏸",end:"🏁",falta:"✋",jg:"·"};
+var FORM=[[4,34],[16,12],[16,26],[16,42],[16,56],[38,12],[38,26],[38,42],[38,56],[58,26],[58,42]];
+function pitchSVG(c0,c1,bx,by,mm){
+  var dots="";
+  for(var i=0;i<22;i++){
+    var t=i<11?0:1,k=i%11,f=FORM[k],X=t?105-f[0]:f[0],Y=f[1];
+    var wx=Math.sin(mm*0.45+i*1.7)*1.2,wy=Math.cos(mm*0.37+i*2.3)*1;
+    dots+='<circle cx="'+(X+wx).toFixed(1)+'" cy="'+(Y+wy).toFixed(1)+'" r="2.6" fill="'+(t?c1:c0)+'" stroke="#fff" stroke-width=".6"/>';
+  }
+  return '<svg viewBox="-4 -4 113 76" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Campo">'+
+    '<rect x="-4" y="-4" width="113" height="76" fill="#24623a"/>'+
+    '<rect x="0" y="0" width="105" height="68" fill="#3f9a4f"/>'+
+    '<g fill="none" stroke="#fff" stroke-width=".6">'+
+    '<rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/>'+
+    '<circle cx="52.5" cy="34" r="9.15"/><rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/>'+
+    '<rect x="-2" y="30.34" width="2" height="7.32"/><rect x="105" y="30.34" width="2" height="7.32"/></g>'+
+    dots+
+    '<circle cx="'+bx+'" cy="'+by+'" r="1.4" fill="#fff" stroke="#111" stroke-width=".4"/></svg>';
+}
+function statRowHTML(label,a,b,c0,c1,suffix){
+  var tot=a+b,pa=tot?Math.round(a/tot*100):50;
+  var va=suffix?a+suffix:a,vb=suffix?b+suffix:b;
+  return '<div class="stat"><div class="lbl"><span>'+label+'</span></div>'+
+    '<div class="vals"><span>'+va+'</span><span></span><span>'+vb+'</span></div>'+
+    '<div class="bb"><i style="width:'+pa+'%;background:'+c0+'"></i><i style="width:'+(100-pa)+'%;background:'+c1+'"></i></div></div>';
+}
 function paintMatch(){
   var d=MV.d,h=0,a=0,shown=MV.done?d.evs.slice():MV.shown;
   shown.forEach(function(e){if(e.k==="goal"){if(e.t===0)h++;else a++}});
-  var feed=shown.slice().reverse().map(function(e){
-    return '<div class="ev '+e.k+'"><span class="m">'+(e.k==="end"?"FIM":e.m+"'")+'</span><span>'+esc(e.x)+'</span></div>';
-  }).join("");
-  if(MV.cd>0&&!MV.done)feed='<div class="cdown">'+MV.cd+'</div>';
-  var res="";
-  if(MV.done){
-    var mine=S.me===d.hi?d.hg-d.ag:d.ag-d.hg;
-    res='<div class="sum"><b>'+(mine>0?"Vitória!":mine<0?"Derrota.":"Empate.")+"</b> "+d.sum.join(" ")+"</div>";
-  }
+  var cnt=[{sh:0,fa:0,cd:0,poss:0},{sh:0,fa:0,cd:0,poss:0}];
+  shown.forEach(function(e){
+    if(e.t!==0&&e.t!==1)return;
+    var c=cnt[e.t];
+    if(e.k==="goal"||e.k==="ch")c.sh++;
+    if(e.k==="falta")c.fa++;
+    if(e.k==="card"||e.k==="red")c.cd++;
+    if(e.k==="jg"||e.k==="goal"||e.k==="ch"||e.k==="falta")c.poss++;
+  });
+  var pt=cnt[0].poss+cnt[1].poss,pos0=pt?Math.round(cnt[0].poss/pt*100):50;
+  var c0=T(d.hi).cr.c1,c1=T(d.ai).cr.c1;
+  var last=shown.length?shown[shown.length-1]:null,bx=52.5,by=34;
+  if(last&&last.k==="goal")bx=last.t===0?100:5;
+  else if(last&&last.k==="ch")bx=last.t===0?88:17;
+  var status=MV.done?"Fim de jogo":MV.cd>0?"Começa":"Ao vivo";
+  var clock=MV.done?"ENCERRADO":MV.cd>0?"":MV.m+"'";
+  var evBody=MV.cd>0&&!MV.done?'<div class="cdown">'+MV.cd+'</div>':
+    (shown.slice().reverse().map(function(e){
+      return '<div class="ev2 '+e.k+'"><span class="mb">'+(e.k==="end"?"FIM":e.m+"'")+'</span><span class="ic">'+(EVICON[e.k]||"·")+'</span><span class="tx">'+esc(e.x)+'</span></div>';
+    }).join("")||'<div class="ev2 jg"><span class="mb">0\'</span><span class="ic">·</span><span class="tx">Bola rolando!</span></div>');
+  var sum=MV.done?'<div class="sum"><b>'+(S.me===d.hi?(d.hg>d.ag?"Vitória!":d.hg<d.ag?"Derrota.":"Empate."):(d.ag>d.hg?"Vitória!":d.ag<d.hg?"Derrota.":"Empate."))+"</b> "+d.sum.join(" ")+"</div>":"";
+  var info=[d.tag||"",clock,d.att!=null?'Público '+fmtN(d.att):"",d.price!=null?'Ingresso R$ '+d.price:""].filter(Boolean).map(function(x){return '<span>'+esc(x)+'</span>'}).join("");
   $("#match").innerHTML=
-    '<div class="wrap"><div class="sb"><div class="tn">'+mcrest(d.hi)+esc(d.hn)+'</div><div class="sc">'+h+' – '+a+'</div><div class="tn">'+mcrest(d.ai)+esc(d.an)+'</div></div>'+
-    '<div class="matchtag">'+esc(d.tag||"")+'</div>'+(d.att!=null?'<div class="gate">'+(d.host===S.me?'Público '+fmtN(d.att)+' · Bilheteria '+brl(d.gate)+' · Ingresso R$ '+d.price:'Público '+fmtN(d.att)+' em '+esc(d.hn)+' · Ingresso R$ '+d.price)+'</div>':'')+'<div class="clock">'+(MV.done?"ENCERRADO":MV.cd>0?"Começa":MV.m+"'")+'</div><div class="prog"><i style="width:'+(MV.m/90*100)+'%"></i></div></div>'+
-    '<div class="feed"><div class="wrap">'+(feed||'<div class="ev"><span class="m">0\'</span><span>Bola rolando!</span></div>')+res+'</div></div>'+
-    '<div class="wrap"><div class="ctl">'+
+    '<div class="ms-head">'+
+      '<div class="ms-score">'+
+        '<div class="ms-team">'+mcrest(d.hi)+'<b>'+esc(d.hn)+'</b></div>'+
+        '<div class="ms-box"><div class="sc">'+h+' – '+a+'</div><div class="st">'+status+'</div></div>'+
+        '<div class="ms-team">'+mcrest(d.ai)+'<b>'+esc(d.an)+'</b></div>'+
+      '</div>'+
+      '<div class="ms-info">'+info+'</div>'+
+      '<div class="prog"><i style="width:'+(MV.m/90*100)+'%"></i></div>'+
+    '</div>'+
+    '<div class="ms-wrap">'+
+      '<div class="ms-card"><h4>Resumo da Partida</h4><div class="ms-pitch">'+pitchSVG(c0,c1,bx,by,MV.m)+'</div>'+
+        statRowHTML("Posse de Bola",pos0,100-pos0,c0,c1,"%")+'</div>'+
+      '<div class="ms-card"><h4>Eventos Importantes</h4>'+evBody+'</div>'+
+      '<div class="ms-card"><h4>Detalhes do Jogo</h4>'+
+        statRowHTML("Finalizações",cnt[0].sh,cnt[1].sh,c0,c1)+
+        statRowHTML("Faltas",cnt[0].fa,cnt[1].fa,c0,c1)+
+        statRowHTML("Cartões",cnt[0].cd,cnt[1].cd,c0,c1)+
+        sum+'</div>'+
+    '</div>'+
+    '<div class="ms-ctl">'+
       (MV.done?'<button class="btn gold" data-act="mclose">Continuar</button>':
         '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>5000?1:4)+'</button>')+
-    '</div></div>';
+    '</div>';
 }
 
-/* ---------- estádio isométrico com bonecos ---------- */
-var FORM=[[4,34],[16,12],[16,26],[16,42],[16,56],[38,12],[38,26],[38,42],[38,56],[58,26],[58,42]];
 function iso(X,Y){return [150+(X-Y-18.5)*1.3,75+(X+Y-86.5)*0.65]}
 function isoPt(p){var r=iso(p[0],p[1]);return r[0].toFixed(1)+","+r[1].toFixed(1)}
 function buildStadium(hc,ac){
