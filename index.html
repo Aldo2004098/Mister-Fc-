@@ -447,7 +447,7 @@ function leagueName(k){var p=k.split("-");return "Liga "+ALL_COUNTRIES[+p[0]]+" 
 var COLORS=["#0b3c8c","#ffffff","#c23b2e","#1e7a3c","#ffd21f","#111111","#6a2c91","#14a3b8","#f08a24","#8a5a2b","#d9382c","#2a6fdb"];
 var SHAPES=["Escudo","Círculo"];
 var LAYOUTS=["Liso","Metades verticais","Metades horizontais","Quadrado","Diagonal","Chevron","Faixas","Listras","Cruz","Xis"];
-var EMBLEMS=["Nenhum","Estrela","Coroa","Cruz","Bola","Âncora","Raio","Sol","Lua","Chama","Diamante","Torre","Flecha","Hexagrama","Trevo","Bola e estrelas","Louro","Espadas","Troféu","Coração","Martelo","Cruz pattée","Pentágono","Escudo interno","Chave"];
+var EMBLEMS=["Nenhum","Estrela","Coroa","Cruz","Bola","Âncora","Raio","Sol","Lua","Chama","Diamante","Torre","Flecha","Hexagrama","Trevo","Bola e estrelas","Louro","Espadas","Troféu","Coração","Martelo","Cruz pattée","Pentágono","Escudo interno","Chave","Touro","Águia","Sol radiante","Bola de futebol","Coroa grande","Três estrelas","Asas"];
 var SHIELD="M6 6H54V32C54 46 42 54 30 58C18 54 6 46 6 32Z";
 var CID=0;
 function layoutSVG(ly,c){
@@ -489,8 +489,16 @@ function emblemSVG(em,c){
   if(em===22)return '<polygon points="30.0,14.0 46.2,25.7 40.0,44.8 20.0,44.8 13.8,25.7" fill="'+c+'"/>';
   if(em===23)return '<path d="M16 16H44V32C44 42 37 47 30 50C23 47 16 42 16 32Z" fill="'+c+'"/>';
   if(em===24)return '<g fill="'+c+'"><circle cx="24" cy="24" r="6.5" fill="none" stroke="'+c+'" stroke-width="4"/><rect x="30" y="22" width="19" height="4"/><rect x="42" y="26" width="3" height="6"/><rect x="46" y="26" width="3" height="4"/></g>';
+  if(em===25)return '<g fill="'+c+'"><path d="M30 22C22 22 19 28 19 34C19 40 23 44 26 46V50H34V46C37 44 41 40 41 34C41 28 38 22 30 22Z"/><path d="M19 26L7 17Q13 31 22 33Z"/><path d="M41 26L53 17Q47 31 38 33Z"/></g>';
+  if(em===26)return '<path d="M30 18L8 26L14 30L6 38L20 36L24 46L30 40L36 46L40 36L54 38L46 30L52 26Z" fill="'+c+'"/>';
+  if(em===27)return '<g fill="'+c+'"><polygon points="'+starPts(30,30,26,18,16)+'"/></g><circle cx="30" cy="30" r="10" fill="none" stroke="#0b0b0b" stroke-width="2.5"/><circle cx="30" cy="30" r="6" fill="'+c+'"/>';
+  if(em===28)return '<g><circle cx="30" cy="30" r="13" fill="'+c+'"/><polygon points="'+starPts(30,30,6,2.6,5)+'" fill="#0b0b0b"/><path d="M30 17V24M30 36V43M17 30H24M36 30H43" stroke="#0b0b0b" stroke-width="2" opacity=".5"/></g>';
+  if(em===29)return '<polygon points="14,42 14,20 22,31 30,15 38,31 46,20 46,42" fill="'+c+'"/>';
+  if(em===30)return '<g fill="'+c+'"><polygon points="'+starPts(20,24,8,3.4,5)+'"/><polygon points="'+starPts(40,24,8,3.4,5)+'"/><polygon points="'+starPts(30,40,9,3.8,5)+'"/></g>';
+  if(em===31)return '<g fill="'+c+'"><path d="M30 30Q18 14 6 18Q14 28 8 36Q18 36 24 46Q28 36 30 34Z"/><path d="M30 30Q42 14 54 18Q46 28 52 36Q42 36 36 46Q32 36 30 34Z"/></g>';
   return '';
 }
+function starPts(cx,cy,R,r,n){var o=[];for(var i=0;i<n*2;i++){var rr=i%2?r:R,a=-Math.PI/2+i*Math.PI/n;o.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1))}return o.join(" ")}
 /* ---- biblioteca de escudos: 30 formatos vetoriais ---- */
 var SHAPE_D=[
  "M10 8H50V31C50 43 40 50 30 54C20 50 10 43 10 31Z",
@@ -524,7 +532,7 @@ var SHAPE_D=[
  "M30 4C40 16 52 26 52 38C52 48 42 56 30 56C18 56 8 48 8 38C8 26 20 16 30 4Z",
  "M8 8H52L44 56H16Z"
 ];
-var SHAPE_NAMES=["Clássico europeu","Circular","Pontudo","Retangular","Diamante","Oval","Triangular","Minimalista","Real com coroa","Arco real","Hexagonal","Octogonal","Com asas","Estrelado","Gótico","Retrô","Geométrico","Pentagonal","Losango","Assimétrico","Cruz heráldica","Coração","Pergaminho","Torre","Serrilhado","Flecha","Ogival","Bandeira","Gota","Trapézio"];
+var SHAPE_NAMES=["Clássico europeu","Circular","Pontudo","Retangular","Diamante","Oval","Triangular","Minimalista","Real com coroa","Arco real","Hexagonal","Octogonal","Com asas","Estrelado","Gótico","Retrô","Geométrico","Pentagonal","Pontudo achatado","Assimétrico","Cruz heráldica","Coração","Pergaminho","Torre","Serrilhado","Flecha","Ogival","Bandeira","Gota","Trapézio"];
 function shapeD(i){i=(i|0)%30;if(i<0)i+=30;return SHAPE_D[i]}
 function shapeGalleryHTML(cur){
   return '<div class="shapegal">'+SHAPE_D.map(function(d,i){
@@ -1444,7 +1452,7 @@ function topHTML(){
 }
 function clubStripHTML(){
   var me=T(S.me);
-  return '<div class="cstrip">'+dotT(me)+'<div class="cs-info"><b>'+flagOf(S.me)+esc(me.name)+'</b><small>Presidente: '+esc(S.pres||"não informado")+'</small></div><div class="cs-caixa"><small>Caixa</small><b>'+brl(S.money)+'</b></div></div>';
+  return '<div class="cstrip">'+dotT(me)+'<div class="cs-info"><b>'+flagOf(S.me)+esc(me.name)+'</b><small>'+(S.sigla?esc(S.sigla)+' · ':'')+(S.fund?'Fundado em '+S.fund+' · ':'')+'Presidente: '+esc(S.pres||"não informado")+'</small></div><div class="cs-caixa"><small>Caixa</small><b>'+brl(S.money)+'</b></div></div>';
 }
 function heroHTML(){
   var me=T(S.me),lk=myKey(),tb=leagueTable(lk),pos=tb.findIndex(function(x){return x.id===S.me})+1;
@@ -1581,7 +1589,7 @@ function profileHTML(){
   var g=(resOf(k)||[]).find(function(m){return m[0]===TP||m[1]===TP});
   var lastTxt=g?'<div class="fx '+(TP===S.me?"me":"")+'"><span>'+esc(tname(g[0]))+'</span><b>'+g[2]+' x '+g[3]+'</b><span>'+esc(tname(g[1]))+'</span></div>':'<p class="note">Não jogou na última rodada.</p>';
   return '<div class="card tcard"><button class="mini" data-act="tback">← Voltar à liga</button>'+
-    '<div class="pvhead"><div class="crestcol"><span class="crestbig">'+crestSVG(t.cr,badgesOf(TP))+'</span>'+titleTags(TP)+'</div><div><h2 style="margin:0">'+flagOf(TP)+esc(tname(TP))+'</h2><small>'+esc(leagueName(k))+' · '+(n+1)+'º lugar</small>'+(TP===S.me?(S.pres?'<br><small>Presidente: '+esc(S.pres)+'</small>':''):(realOf(TP)&&realOf(TP).pres?'<br><small>Presidente: '+esc(realOf(TP).pres)+'</small>':''))+'</div></div>'+
+    '<div class="pvhead"><div class="crestcol"><span class="crestbig">'+crestSVG(t.cr,badgesOf(TP))+'</span>'+titleTags(TP)+'</div><div><h2 style="margin:0">'+flagOf(TP)+esc(tname(TP))+'</h2><small>'+esc(leagueName(k))+' · '+(n+1)+'º lugar</small>'+(TP===S.me?(S.fund?'<br><small>Fundado em '+S.fund+(S.sigla?' · Sigla '+esc(S.sigla):'')+'</small>':'')+(S.pres?'<br><small>Presidente: '+esc(S.pres)+'</small>':''):(realOf(TP)&&realOf(TP).pres?'<br><small>Presidente: '+esc(realOf(TP).pres)+'</small>':''))+'</div></div>'+
     '<div class="stats" style="margin-top:12px">'+stat("Força",S.rt[TP])+stat("Pontos",r[0])+stat("Jogos",r[1])+stat("Saldo",(r[5]-r[6]>0?"+":"")+(r[5]-r[6]))+'</div>'+
     '<p class="note" style="margin:10px 0 0">V '+r[2]+' · E '+r[3]+' · D '+r[4]+' · Gols pró '+r[5]+' · Gols contra '+r[6]+'</p></div>'+
     '<div class="card tcard"><h3>Última rodada</h3>'+lastTxt+'</div>'+
@@ -1731,6 +1739,11 @@ function structHTML(){
     return '<div class="kv" style="align-items:flex-start"><span><b>'+d[1]+'</b> '+lab+'<br><small>'+esc(d[2])+'</small></span><span class="rowx" style="justify-content:flex-end">'+next+'</span></div>';
   }).join("")+'</div>'+ticketCardHTML();
 }
+function emblemGalleryHTML(cur){
+  return '<div class="shapegal emgal">'+EMBLEMS.map(function(lbl,i){
+    return '<button class="shapebtn '+(cur.em===i?"on":"")+'" data-act="cr-em" data-v="'+i+'" title="'+esc(lbl)+'"><svg viewBox="0 0 60 60" aria-hidden="true">'+(i?emblemSVG(i,cur.c3):'<line x1="14" y1="46" x2="46" y2="14" stroke="#8a8a8a" stroke-width="3"/>')+'</svg><small>'+esc(lbl)+'</small></button>';
+  }).join("")+'</div>';
+}
 function clubEditHTML(){
   var t=T(S.me),cur=crestFromClub(t.cr),nameVal=CLUB.name!=null?CLUB.name:t.name;
   function chips(key,list){return list.map(function(lbl,i){return '<button class="chipbtn '+(cur[key]===i?"on":"")+'" data-act="cr-'+key+'" data-v="'+i+'">'+esc(lbl)+'</button>'}).join("")}
@@ -1742,7 +1755,7 @@ function clubEditHTML(){
     '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+
     '<div class="shgrid"><div class="card full"><h3>Formato do escudo · 30 modelos</h3>'+shapeGalleryHTML(cur)+'</div>'+
     '<div class="card"><h3>Divisões do escudo</h3><div class="chips">'+chips("ly",LAYOUTS)+'</div></div>'+
-    '<div class="card full"><h3>Símbolos e emblemas</h3><div class="chips">'+chips("em",EMBLEMS)+'</div></div>'+
+    '<div class="card full"><h3>Símbolos e emblemas · '+(EMBLEMS.length-1)+' opções</h3>'+emblemGalleryHTML(cur)+'</div>'+
     '<div class="card"><h3>Cores</h3><div class="colors">'+colorIn("cc1","Campo",cur.c1)+colorIn("cc2","Detalhes",cur.c2)+colorIn("cc3","Símbolo e borda",cur.c3)+'</div></div></div>'+
     '<button class="btn block" data-act="saveclub" style="margin-top:12px">Salvar clube</button></div>';
 }
