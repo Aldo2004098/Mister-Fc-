@@ -1166,12 +1166,46 @@ function playEU(){
   });
   S.eu.r++;
 }
+/* ---------- Europa compartilhada (banco): 20 divisões, rodada própria ---------- */
+var EU_SHARED=[];[4,5,6,7].forEach(function(ci){for(var d=1;d<=5;d++)EU_SHARED.push("EU:"+ci+"-"+d)});
+var EU_RUN=false;
+async function euLoad(){
+  var c=getSb();if(!c)return false;
+  var a=await c.from("league_state").select("divisao,data,round").in("divisao",EU_SHARED);
+  if(a.error||!a.data||a.data.length!==EU_SHARED.length)return false;
+  if(!S.eu)initEU();
+  var rounds={};
+  a.data.forEach(function(x){var k=x.divisao.slice(3);S.eu.mem[k]=x.data.mem;S.eu.tb[k]=x.data.tb;S.eu.res[k]=x.data.res;rounds[x.round]=1});
+  if(Object.keys(rounds).length!==1)return false;
+  S.eu.r=a.data[0].round;
+  return true;
+}
+async function euCommit(k){
+  var c=getSb();if(!c)return false;
+  var p={};EU_SHARED.forEach(function(d){var key=d.slice(3);p[d]={mem:S.eu.mem[key],tb:S.eu.tb[key],res:S.eu.res[key]}});
+  var r=await c.rpc("commit_eu_round",{p_expected:k,p_data:p});
+  return !r.error;
+}
+/* rodadas europeias que já passaram (inclusive a de hoje após 18:00): quem abrir primeiro joga e grava */
+async function catchUpEUShared(R){
+  if(!(await euLoad()))return;
+  while(S.eu.r<R&&S.eu.r<30){
+    var k=S.eu.r;
+    playEU();
+    var done=await euCommit(k);
+    if(!done)await euLoad();
+  }
+  save();
+}
 function catchUpEU(){
   if(!S.eu)initEU();
   while(S.eu.r<roundsPlayedNow(18)&&S.eu.r<30)playEU();
 }
 function autoTick(){
-  if(S&&(!S.eu||S.eu.r<roundsPlayedNow(18))){catchUpEU();save()}
+  if(S&&!EU_RUN&&(!S.eu||S.eu.r<roundsPlayedNow(18))){
+    EU_RUN=true;var eb=S.eu?S.eu.r:-1;
+    catchUpEUShared(roundsPlayedNow(18)).catch(function(){}).then(function(){EU_RUN=false;if(S.eu&&S.eu.r!==eb)render()});
+  }
   if(S&&!busy&&!RUNNING&&!CATCHING&&Date.now()-BR_SYNC_T>60000){
     BR_SYNC_T=Date.now();var before=JSON.stringify([S.round,SHARED.map(function(k){return S.tb[k]})]);CATCHING=true;
     catchUpShared(roundsPlayedNow(24)).catch(function(){}).then(function(){CATCHING=false;if(JSON.stringify([S.round,SHARED.map(function(k){return S.tb[k]})])!==before)render()});
