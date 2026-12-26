@@ -1239,12 +1239,11 @@ function paintMatch(){
   $("#match").innerHTML=
     '<div class="wrap"><div class="sb"><div class="tn">'+mcrest(d.hi)+esc(d.hn)+'</div><div class="sc">'+h+' – '+a+'</div><div class="tn">'+mcrest(d.ai)+esc(d.an)+'</div></div>'+
     '<div class="matchtag">'+esc(d.tag||"")+'</div>'+(d.att!=null?'<div class="gate">'+(d.host===S.me?'Público '+fmtN(d.att)+' · Bilheteria '+brl(d.gate)+' · Ingresso R$ '+d.price:'Público '+fmtN(d.att)+' em '+esc(d.hn)+' · Ingresso R$ '+d.price)+'</div>':'')+'<div class="clock">'+(MV.done?"ENCERRADO":MV.cd>0?"Começa":MV.m+"'")+'</div><div class="prog"><i style="width:'+(MV.m/90*100)+'%"></i></div></div>'+
-    '<div class="stadhost"></div><div class="feed"><div class="wrap">'+(feed||'<div class="ev"><span class="m">0\'</span><span>Bola rolando!</span></div>')+res+'</div></div>'+
+    '<div class="feed"><div class="wrap">'+(feed||'<div class="ev"><span class="m">0\'</span><span>Bola rolando!</span></div>')+res+'</div></div>'+
     '<div class="wrap"><div class="ctl">'+
       (MV.done?'<button class="btn gold" data-act="mclose">Continuar</button>':
         '<button class="btn ghost" data-act="mspeed">Velocidade x'+(MV.speed>5000?1:4)+'</button>')+
     '</div></div>';
-  mountStadium();
 }
 
 /* ---------- estádio isométrico com bonecos ---------- */
