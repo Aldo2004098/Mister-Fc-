@@ -886,6 +886,7 @@ function sim(H,A,wantEv){
   var r=calc();
   for(var m=1;m<=90;m++){
     if(m===46)ev(45,"ht",-1,"Intervalo. Os times voltam para o segundo tempo.");
+    for(var si=0;si<2;si++){(sd[si].subs||[]).forEach(function(sb){if(sb.min===m&&!sb.done){sb.done=1;var ix=sd[si].xi.findIndex(function(p){return p.id===sb.out});if(ix>=0){sd[si].xi.splice(ix,1);sd[si].xi.push(sb.inn);r=calc();ev(m,"sub",si,"Substituição: entra "+sb.inn.name+", sai "+sb.outName+" ("+sd[si].name+").")}}})}
     if(Math.random()<0.016){
       var ci=rnd(0,1),pool=on(ci).filter(function(p){return p.pos!=="GOL"});
       if(pool.length>8){
@@ -1058,12 +1059,13 @@ function playLeague(){
       var hi=p[0],ai=p[1],hid=m[hi],aid=m[ai],hg,ag;
       if(hid===S.me||aid===S.me){
         var mk=function(id){
-          if(id===S.me)return {name:tname(id),xi:S.lineup.map(function(x){return S.sq.find(function(q){return q.id===x})}).filter(Boolean),tac:S.tac};
+          if(id===S.me)return {name:tname(id),xi:S.lineup.map(function(x){return S.sq.find(function(q){return q.id===x})}).filter(Boolean),tac:S.tac,subs:subsForNow()};
           return {name:tname(id),xi:oppXI(S.rt[id]),tac:pick(["eq","eq","def","atq"])};
         };
         var H=mk(hid),A=mk(aid),r=sim(H,A,true);
         hg=r.g[0];ag=r.g[1];
         mine={H:H,A:A,r:r,home:hid===S.me,hid:hid,aid:aid};
+        S.subs=null;
         afterUser(H.xi.map(function(p){return p.id}).concat(A.xi.map(function(p){return p.id})).filter(function(id){return id>0&&S.lineup.indexOf(id)>=0}));
       }else{
         hg=pois(1.35*Math.exp((S.rt[hid]-S.rt[aid])/22));
@@ -1673,13 +1675,46 @@ function homeHTML(){
     '<div class="vs2"><div class="tt">'+crestSVG(myT.cr,badgesOf(S.me))+'<b>'+esc(tname(S.me))+'</b></div>'+
     '<div class="x">X</div>'+
     '<div class="tt">'+crestSVG(oppT.cr,badgesOf(oppId))+'<b>'+esc(tname(oppId))+'</b></div></div></div>'+
-    cmpHTML(rM,rO)+
+    acompHTML()+cmpHTML(rM,rO)+
     '<div class="card"><h3>Tática</h3><div class="tacrow">'+tacBtns+'</div>'+
     '<p class="note" style="margin:6px 0 0">Titulares: '+xi.length+'/11 · Formação '+fStr(xi)+'. '+(S.tac==="def"?"Fecha a defesa, ataca menos.":S.tac==="atq"?"Joga aberto, arrisca atrás.":"Sem riscos extras.")+'</p>'+warn+'</div>'+
     friendlyCardHTML()+cupCardHTML()+
     '<p class="note">A rodada acontece sozinha às 21:00.</p>'+
     '<button class="autobtn" data-act="auto"><span>Automático: '+(AUTO?"ligado":"desligado")+'</span><i class="sw '+(AUTO?"on":"")+'"></i></button>'+
     (AUTO?'<p class="note" style="margin:6px 0 0">Automático joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'')+last;
+}
+var ACOMP=false;
+function subsForNow(){
+  if(!S.subs||S.subs.round!==S.round||!S.subs.list||!S.subs.list.length)return [];
+  return S.subs.list.map(function(s){var o=S.sq.find(function(p){return p.id===s.out}),n=S.sq.find(function(p){return p.id===s.in});return o&&n?{min:s.min,out:o.id,outName:o.name,inn:n}:null}).filter(Boolean);
+}
+function acompHTML(){
+  if(!ACOMP)return '<button class="btn ghost block acompbtn" data-act="acomp">Acompanhar partida</button>';
+  var lineup=S.lineup.map(function(id){return S.sq.find(function(q){return q.id===id})}).filter(function(p){return p&&!p.inj});
+  var bench=S.sq.filter(function(p){return S.lineup.indexOf(p.id)<0&&!p.inj});
+  var cur=(S.subs&&S.subs.round===S.round&&S.subs.list)?S.subs.list:[];
+  var rows="";
+  for(var i=0;i<5;i++){var c=cur[i]||{};
+    rows+='<div class="rowx acrow"><select id="sub-out-'+i+'"><option value="">Sai</option>'+lineup.map(function(p){return '<option value="'+p.id+'"'+(c.out===p.id?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
+      '<select id="sub-in-'+i+'"><option value="">Entra</option>'+bench.map(function(p){return '<option value="'+p.id+'"'+(c.in===p.id?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
+      '<input id="sub-min-'+i+'" type="number" min="1" max="89" placeholder="min" value="'+(c.min||"")+'"></div>';}
+  return '<div class="card"><h3>Acompanhar partida</h3><p class="note">Próxima partida da liga. Agende até 5 substituições: elas acontecem sozinhas no minuto escolhido.</p>'+rows+
+    '<div class="rowx"><button class="btn gold" data-act="acompsave">Salvar substituições</button><button class="btn ghost" data-act="acompclose">Fechar</button></div></div>';
+}
+function acompSave(){
+  var list=[],used={},usedIn={};
+  for(var i=0;i<5;i++){
+    var o=document.getElementById("sub-out-"+i),n=document.getElementById("sub-in-"+i),mi=document.getElementById("sub-min-"+i);
+    if(!o||!n||!mi)continue;
+    var ov=parseInt(o.value,10),nv=parseInt(n.value,10),mv=parseInt(mi.value,10);
+    if(isNaN(ov)&&isNaN(nv)&&isNaN(mv))continue;
+    if(isNaN(ov)||isNaN(nv)||isNaN(mv)){toast("Preencha quem sai, quem entra e o minuto.");return}
+    if(mv<1||mv>89){toast("O minuto deve ser entre 1 e 89.");return}
+    if(used[ov]||usedIn[nv]){toast("Cada jogador só pode sair ou entrar uma vez.");return}
+    used[ov]=1;usedIn[nv]=1;list.push({out:ov,in:nv,min:mv});
+  }
+  S.subs={round:S.round,list:list.sort(function(a,b){return a.min-b.min})};
+  ACOMP=false;save();render();toast(list.length?"Substituições agendadas.":"Nenhuma substituição agendada.");
 }
 function seasonEndHTML(){
   var f=S.final||{pos:"–",pts:0,champ:"–",prize:0,league:leagueName(myKey()),promoted:false,relegated:false};
@@ -2068,6 +2103,9 @@ document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var a=el.getAttribute("data-act");
   if(a==="mclose"){closeMatch();return}
+  if(a==="acomp"){ACOMP=true;render();return}
+  if(a==="acompclose"){ACOMP=false;render();return}
+  if(a==="acompsave"){acompSave();return}
   if(a==="mspeed"){MV.speed=MV.speed>5000?2500:10000;runMatch();paintMatch();return}
   if(a==="auto"){AUTO=!AUTO;S.auto=AUTO;save();render();return}
   if(a==="mskip"){finishMatch();return}
