@@ -440,7 +440,20 @@ function T(id){
   var t=genWorld().teams[id];
   if(S&&id===S.me)return Object.assign({},t,{name:S.name||t.name,cr:(S.crest&&typeof S.crest==="object")?S.crest:t.cr});
   var rl=realOf(id);if(rl)return Object.assign({},t,{name:rl.name});
+  var pub=CRESTS[id];
+  if(pub)return Object.assign({},t,{name:pub.name||t.name,cr:pub.cr||t.cr});
   return t;
+}
+/* escudos e nomes publicados em claimed_teams: visíveis para todos os jogadores */
+var CRESTS={};
+function publishCrest(){
+  try{
+    var c=getSb();if(!c||!ACC||!S||S.me==null)return;
+    var cr=T(S.me).cr;
+    if(!cr)return;
+    CRESTS[S.me]={name:S.name||"",cr:cr};
+    c.from("claimed_teams").update({crest:cr,team_name:S.name||""}).eq("team_id",S.me).eq("user_id",ACC.id).then(function(r){if(r&&r.error)console.warn("crest",r.error)}).catch(function(){});
+  }catch(e){}
 }
 function tname(id){return T(id).name}
 function leagueName(k){var p=k.split("-");return "Liga "+ALL_COUNTRIES[+p[0]]+" "+p[1]+"ª Divisão"}
@@ -749,6 +762,7 @@ async function restoreSession(){
 async function loadAccount(u,email){
     var c=getSb();
     ACC={id:u.id,email:email,owner:(await sha(email))===OWNER};
+    TAKEN=null;CRESTS={};loadTaken();
     var g=await c.from("games").select("state,bonus").eq("user_id",u.id).maybeSingle();
     if(g.error)throw g.error;
     var st=(g.data&&g.data.state)?JSON.parse(g.data.state):null;
@@ -1415,10 +1429,10 @@ var TAKEN=null;
 function loadTaken(){
   try{
     var c=getSb();if(!c)return;
-    c.from("claimed_teams").select("team_id,user_id").then(function(r){
+    c.from("claimed_teams").select("team_id,user_id,crest,team_name").then(function(r){
       if(r.error)return;
-      var m={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id});
-      TAKEN=m;render();
+      var m={},cm={};(r.data||[]).forEach(function(x){m[x.team_id]=x.user_id;if(x.crest&&x.user_id!==(ACC&&ACC.id))cm[x.team_id]={name:x.team_name||"",cr:x.crest}});
+      TAKEN=m;CRESTS=cm;render();if(S&&S.me!=null&&TAKEN[S.me]===(ACC&&ACC.id))publishCrest();
     }).catch(function(){});
   }catch(e){}
 }
@@ -1803,7 +1817,7 @@ function act(a,el){
     var inp=$("#coach"),coach=inp&&inp.value.trim(),cl=getSb();
     if(!cl){toast("Não consegui conectar ao servidor. Tente de novo.");return}
     cl.from("claimed_teams").insert({team_id:id,user_id:ACC.id}).then(function(r){
-      if(!r.error){newGame(id,coach,ACC.email);return}
+      if(!r.error){newGame(id,coach,ACC.email);publishCrest();return}
       cl.from("claimed_teams").select("user_id").eq("team_id",id).maybeSingle().then(function(q){
         if(q.data&&q.data.user_id===ACC.id)newGame(id,coach,ACC.email);
         else{toast("Este time já tem dono.");loadTaken()}
@@ -1833,7 +1847,7 @@ function act(a,el){
   if(a==="saveclub"){
     var nm=(CLUB.name!=null?CLUB.name:T(S.me).name).trim();
     if(nm.length<3){toast("O nome precisa ter pelo menos 3 letras.");return}
-    S.name=nm;S.crest=crestFromClub(T(S.me).cr);
+    S.name=nm;S.crest=crestFromClub(T(S.me).cr);publishCrest();
     var sg=$("#csig");if(sg)S.sigla=sg.value.trim().toUpperCase().slice(0,4);
     var fd=$("#cfund");if(fd&&+fd.value)S.fund=+fd.value;
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
