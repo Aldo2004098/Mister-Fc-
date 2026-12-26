@@ -1110,7 +1110,7 @@ function autoTick(){
   if(!AUTO||!S||busy)return;
   var h=new Date().getHours();
   if(h===9&&cupReady()){playRound("cup");return}
-  if(h===21&&S.round<30&&S.leagueDay!==todayKey()){playRound("league");return}
+  if(h===21&&S.round<30&&S.leagueDay!==todayKey()&&todayKey()>=LEAGUE_START){playRound("league");return}
 }
 function mcrest(id){if(id==null)return '';var t=T(id);return t&&t.cr?'<span class="crest mc">'+crestSVG(t.cr,badgesOf(id))+'</span>':''}
 function paintMatch(){
@@ -1374,7 +1374,8 @@ function rankingHTML(){
 
 /* ---------- novo jogo ---------- */
 var LEAGUE_EPOCH="2026-12-24";
-function roundsPlayedNow(hour){hour=hour||21;var d=new Date(),pad=function(x){return (x<10?"0":"")+x};var today=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());var days=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(LEAGUE_EPOCH+"T00:00:00Z"))/86400000);return Math.max(0,Math.min(30,days+(d.getHours()>=hour?1:0)))}
+var LEAGUE_START="2027-01-01";
+function roundsPlayedNow(hour){hour=hour||21;var d=new Date(),pad=function(x){return (x<10?"0":"")+x};var today=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());if(today<LEAGUE_START)return 0;var days=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(LEAGUE_EPOCH+"T00:00:00Z"))/86400000);return Math.max(0,Math.min(30,days+(d.getHours()>=hour?1:0)))}
 function catchUpRounds(){
   var R=roundsPlayedNow(21);
   for(var r=0;r<R;r++){
