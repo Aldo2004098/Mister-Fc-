@@ -1815,7 +1815,7 @@ function painelHTML(){
 }
 function freeHTML(){
   var rows=(S.free||[]).map(function(p){
-    return '<div class="kv" style="align-items:center"><span><b>'+esc(p.name)+'</b> <small>'+p.pos+' · ovr '+p.ovr+' · '+p.age+' anos</small></span><button class="mini" data-act="buyfree" data-id="'+p.id+'">'+brl(p.price)+'</button></div>';
+    return '<div class="kv" style="align-items:center"><span><b>'+esc(p.name)+'</b> <small>'+p.pos+' · ovr '+p.ovr+' · '+p.age+' anos</small></span><button class="mini" data-act="buyfree" data-id="'+p.id+'">Contratar · '+brl(wage(p))+'/rodada</button></div>';
   }).join("");
   return '<div class="card"><h2>Livres</h2><p class="note">Jogadores sem contrato, para contratar direto. A lista troca a cada rodada.</p>'+(rows||'<p class="note">Nenhum jogador livre no momento.</p>')+'</div>';
 }
@@ -2058,8 +2058,7 @@ function act(a,el){
   if(a==="buyfree"){
     var uid0=el.getAttribute("data-id");var f=(S.free||[]).find(function(x){return x.id===+uid0});if(!f)return;
     if(S.sq.length>=22){toast("Elenco cheio (22). Venda alguém antes.");return}
-    if(S.money<f.price){toast("Caixa insuficiente.");return}
-    S.money-=f.price;addLog("Contratação livre de "+f.name,-f.price);
+    addLog("Contratação livre de "+f.name+" (sem valor de transferência; salário "+brl(wage(f))+" por rodada)",0);
     var nf={id:f.id,name:f.name,pos:f.pos,ovr:f.ovr,age:f.age,en:100,inj:0,g:0};
     S.sq.push(nf);S.free=S.free.filter(function(x){return x.id!==f.id});
     if(S.lineup.length<11)S.lineup.push(nf.id);
