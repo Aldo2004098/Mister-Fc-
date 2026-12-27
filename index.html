@@ -1653,7 +1653,12 @@ function rankTier(l,c){
 function histKind(m){var t=String(m.tag||"");return m.kind||(t.indexOf("Amistoso")===0?"Amistoso":t.indexOf("Liga")===0?"Liga":"Copa")}
 function histCard(m){return '<div class="card"><div class="kv"><span>'+esc(m.tag)+'</span></div><div class="kv"><b>'+esc(m.hn)+" "+m.hg+" × "+m.ag+" "+esc(m.an)+'</b></div>'+(m.att!=null?'<p class="note">Público '+fmtN(m.att)+'</p>':"")+'</div>'}
 function newsItems(){
-  var my=tname(S.me),out=[];
+  var my=tname(S.me),out=[{img:"assets/estadio.jpg",t:"Atualização 1.1",x:"26 de dezembro de 2026",body:[
+    ["Ligas e temporada",["As ligas do Brasil, da Argentina, do Uruguai, do Chile e da Europa agora são compartilhadas entre os jogadores.","A nova temporada começa em 1º de janeiro de 2027."]],
+    ["Partidas",["Nova tela de partida, com resumo tático, posse de bola, eventos importantes e detalhes do jogo (finalizações, faltas e cartões).","Lances mais completos durante o jogo, incluindo disputas no meio-campo e faltas.","Novo botão “Acompanhar partida”: agende até 5 substituições nas partidas de liga.","Nova aba de Partidas com o histórico dos últimos amistosos e das partidas de liga e copa."]],
+    ["Contratações",["Jogadores livres agora cobram só o salário por rodada, sem valor de transferência."]],
+    ["Tela inicial",["Novo visual, com foto do estádio, card do clube (ranking, torcida e estádio) e objetivo da temporada: ganhar títulos.","Escolha de tática com desenhos de formação.","Nova aba de Notícias, com títulos, partidas, contratações e vendas. As notícias de contratação e venda mostram o nome do clube."]]
+  ]}];
   (S.mhist||[]).slice().reverse().slice(0,12).forEach(function(m){
     var mine=m.hn===my?m.hg-m.ag:m.an===my?m.ag-m.hg:null;
     var verdict=mine===null?"Partida":mine>0?"Vitória":mine<0?"Derrota":"Empate";
@@ -1676,7 +1681,7 @@ function newsPageHTML(){
   var items=newsItems();
   var head='<div class="nw-head"><b>Últimas notícias</b></div>';
   if(!items.length)return head+'<p class="note">Nenhuma notícia ainda. Partidas, títulos e contratações aparecem aqui.</p>';
-  return head+items.map(function(n){return '<article class="nw-item"><img src="'+n.img+'" alt=""><div><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p></div></article>'}).join("");
+  return head+items.map(function(n){return '<article class="nw-item"><img src="'+n.img+'" alt=""><div><b>'+esc(n.t)+'</b><p>'+esc(n.x)+'</p>'+(n.body?n.body.map(function(sec){return '<h4 style="margin:10px 0 4px">'+esc(sec[0])+'</h4><ul style="margin:0;padding-left:18px">'+sec[1].map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'}).join(''):'')+'</div></article>'}).join("");
 }
 function histPageHTML(){
   var all=(S.mhist||[]).slice().reverse();
