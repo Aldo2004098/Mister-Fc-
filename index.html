@@ -122,6 +122,10 @@ td b{font-weight:700}
 tr.me td{background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:600}
 tr.zone td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 tr.down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.imggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:340px;overflow:auto;padding:4px}
+.imgbtn{padding:3px;border-radius:8px;background:rgba(0,0,0,.18);border:2px solid transparent;cursor:pointer}
+.imgbtn.on{border-color:var(--accent)}
+.imgbtn img{width:100%;height:auto;display:block}
 .tcard{background:#ffffff;color:#0c1f3f}
 .tcard h3{color:#0c1f3f}
 .tcard th{color:#56698a}
@@ -553,7 +557,7 @@ function genWorld(){
         var nm=R()<0.5?rp(PREF)+" "+rp(PLACES):rp(PLACES)+" "+rp(SUFF);
         if(used[nm])continue;used[nm]=1;
         var h=ri(0,359),id=teams.length;
-        teams.push({id:id,name:nm,short:initials(nm),c:"hsl("+h+" 70% 42%)",country:c,lg:key,rt:BASE[d-1]+ri(-6,6),cr:{sh:ri(0,1),ly:ri(0,9),em:ri(0,11),c1:COLORS[ri(0,COLORS.length-1)],c2:COLORS[ri(0,COLORS.length-1)],c3:COLORS[ri(0,COLORS.length-1)]}});
+        teams.push({id:id,name:nm,short:initials(nm),c:"hsl("+h+" 70% 42%)",country:c,lg:key,rt:BASE[d-1]+ri(-6,6),cr:{img:id<576?id:null,sh:ri(0,1),ly:ri(0,9),em:ri(0,11),c1:COLORS[ri(0,COLORS.length-1)],c2:COLORS[ri(0,COLORS.length-1)],c3:COLORS[ri(0,COLORS.length-1)]}});
         ids.push(id);
       }
       leagues.push({key:key,country:c,div:d,ids:ids});
@@ -676,6 +680,17 @@ var SHAPE_D=[
 ];
 var SHAPE_NAMES=["Clássico europeu","Circular","Pontudo","Retangular","Diamante","Oval","Triangular","Minimalista","Real com coroa","Arco real","Hexagonal","Octogonal","Com asas","Estrelado","Gótico","Retrô","Geométrico","Pentagonal","Pontudo achatado","Assimétrico","Cruz heráldica","Coração","Pergaminho","Torre","Serrilhado","Flecha","Ogival","Bandeira","Gota","Trapézio"];
 function shapeD(i){i=(i|0)%30;if(i<0)i+=30;return SHAPE_D[i]}
+function crestImgSrc(n){return "assets/escudos/e"+("00"+n).slice(-3)+".webp"}
+function imgCrestHTML(cr,badges){
+  var st=starsHTML(badges||{}),f=cr.hue?" filter:hue-rotate("+cr.hue+"deg)":"";
+  return "<div style=\"position:relative;width:100%;height:100%\"><img src=\""+crestImgSrc(cr.img)+"\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:contain;display:block;"+f+"\">"+(st.svg?"<svg viewBox=\""+st.vb+"\" style=\"position:absolute;inset:0;width:100%;height:100%\" aria-hidden=\"true\">"+st.svg+"</svg>":"")+"</div>";
+}
+function imgGalleryHTML(cur){
+  var hues=[["Original",0],["Verde",90],["Azul",165],["Roxo",240],["Vermelho",330]];
+  var chipsH="<button class=\"chipbtn "+(cur.img==null?"on":"")+"\" data-act=\"cr-img\" data-v=\"-1\">Sem desenho</button>"+hues.map(function(h){return "<button class=\"chipbtn "+((cur.hue||0)===h[1]?"on":"")+"\" data-act=\"cr-hue\" data-v=\""+h[1]+"\">"+h[0]+"</button>"}).join("");
+  var grid="";for(var i=0;i<576;i++)grid+="<button class=\"imgbtn "+(cur.img===i?"on":"")+"\" data-act=\"cr-img\" data-v=\""+i+"\"><img src=\""+crestImgSrc(i)+"\" alt=\"\" loading=\"lazy\"></button>";
+  return "<div class=\"card full\"><h3>Escudo pronto · 576 desenhos</h3><div class=\"chips\">"+chipsH+"</div><div class=\"imggrid\">"+grid+"</div><p class=\"note\">Toque em um desenho. Use as cores acima para mudar o tom. Para voltar ao gerador, toque em Sem desenho.</p></div>";
+}
 function shapeGalleryHTML(cur){
   return '<div class="shapegal">'+SHAPE_D.map(function(d,i){
     return '<button class="shapebtn '+(cur.sh===i?"on":"")+'" data-act="cr-sh" data-v="'+i+'" title="'+SHAPE_NAMES[i]+'"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="'+d+'" fill="'+esc(cur.c1)+'" stroke="#0b0b0b" stroke-width="3"/></svg><small>'+SHAPE_NAMES[i]+'</small></button>';
@@ -683,6 +698,7 @@ function shapeGalleryHTML(cur){
 }
 function crestSVG(cr,badges){
   if(!cr)return "";
+  if(cr.img!=null)return imgCrestHTML(cr,badges);
   var id="cr"+(++CID),D0=shapeD(cr.sh),sd=D0;
   var clip='<path d="'+sd+'"/>';
   var outline='<path d="'+sd+'" fill="none" stroke="'+cr.c3+'" stroke-width="3"/>';
@@ -725,7 +741,7 @@ function dotT(t){
 }
 function crestFromClub(base){
   return {sh:CLUB.sh!=null?CLUB.sh:base.sh,ly:CLUB.ly!=null?CLUB.ly:base.ly,em:CLUB.em!=null?CLUB.em:base.em,
-          c1:CLUB.c1||base.c1,c2:CLUB.c2||base.c2,c3:CLUB.c3||base.c3};
+          c1:CLUB.c1||base.c1,c2:CLUB.c2||base.c2,c3:CLUB.c3||base.c3,img:CLUB.img!=null?CLUB.img:null,hue:CLUB.hue||0};
 }
 function attrsOf(p){
   var R=mulberry(p.id*7919+13),L={
@@ -751,7 +767,7 @@ function schedule16(){
 var SCHED=schedule16();
 
 var S=null,ACC=null,DB=null,pushT=null,busy=false,conf=null,confReset=false,toastT=null,MV=null;
-var PK={c:0,d:1},MENU=false,PV=0,TP=null,AUTO=false,AUTOT=null,AUTOF=null,CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};
+var PK={c:0,d:1},MENU=false,PV=0,TP=null,AUTO=false,AUTOT=null,AUTOF=null,CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null,img:null,hue:null};
 
 /* ---------- salvar ---------- */
 function save(){pushRemote()}
@@ -2162,7 +2178,7 @@ function clubEditHTML(){
     '<div class="field"><label for="pres"><small>Nome do presidente</small></label><input id="pres" maxlength="30" value="'+esc(S.pres||"")+'"></div>'+
     '<div class="field"><label for="csig"><small>Sigla (até 4 letras)</small></label><input id="csig" maxlength="4" value="'+esc(S.sigla||"")+'"></div>'+
     '<div class="field"><label for="cfund"><small>Ano de fundação</small></label><input id="cfund" type="number" min="1800" max="2100" value="'+(S.fund||2025)+'"></div>'+
-    '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+
+    '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+imgGalleryHTML(cur)+
     '<div class="shgrid"><div class="card full"><h3>Formato do escudo · 30 modelos</h3>'+shapeGalleryHTML(cur)+'</div>'+
     '<div class="card"><h3>Divisões do escudo</h3><div class="chips">'+chips("ly",LAYOUTS)+'</div></div>'+
     '<div class="card full"><h3>Símbolos e emblemas · '+(EMBLEMS.length-1)+' opções</h3>'+emblemGalleryHTML(cur)+'</div>'+
@@ -2239,6 +2255,8 @@ function act(a,el){
   if(a==="adm-heal"){var q4=S.sq.find(function(x){return x.id===id});if(q4){q4.inj=0;q4.en=100;save();render()}return}
   if(a==="adm-rm"){S.sq=S.sq.filter(function(x){return x.id!==id});S.lineup=S.lineup.filter(function(x){return x!==id});save();render();return}
   if(a==="adm-rest"){S.sq.forEach(function(p){p.en=100;p.inj=0});save();render();return}
+  if(a==="cr-img"){var iv=+el.getAttribute("data-v");CLUB.img=iv<0?null:iv;render();return}
+  if(a==="cr-hue"){CLUB.hue=+el.getAttribute("data-v")||0;render();return}
   if(a==="cr-sh"||a==="cr-ly"||a==="cr-em"){CLUB[a.slice(3)]=+el.getAttribute("data-v");render();return}
   if(a==="saveclub"){
     var nm=(CLUB.name!=null?CLUB.name:T(S.me).name).trim();
@@ -2247,7 +2265,7 @@ function act(a,el){
     var sg=$("#csig");if(sg)S.sigla=sg.value.trim().toUpperCase().slice(0,4);
     var fd=$("#cfund");if(fd&&+fd.value)S.fund=+fd.value;
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
-    CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null};save();render();toast("Clube atualizado.");return;
+    CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null,img:null,hue:null};save();render();toast("Clube atualizado.");return;
   }
   if(a==="lg-pick"){S.vk=el.getAttribute("data-k");save();render();window.scrollTo(0,0);return}
   if(a==="friendly"){friendlyPlay();return}
