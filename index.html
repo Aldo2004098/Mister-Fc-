@@ -126,7 +126,16 @@ tr.down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .tcard h3{color:#0c1f3f}
 .tcard th{color:#56698a}
 .tcard td{border-top-color:#dde7f6}
+.tcard tr.zone td{background:#e3f5e8}
+.tcard tr.down td{background:#fbe1e1}
 .tcard tr.me td{background:#fff3c4}
+.tleg{display:flex;gap:12px;margin-top:12px;padding:12px;border-radius:12px;background:#f1f6fd}
+.tleg>div{flex:1;display:flex;gap:10px;align-items:center;min-width:0}
+.tleg>div+div{border-left:1px solid #dde7f6;padding-left:12px}
+.tl-up,.tl-dn{font-size:1.2rem;font-weight:800}
+.tl-up{color:#1f9d55}.tl-dn{color:#d62b2b}
+.tleg b{display:block;color:#0c1f3f}
+.tleg small{color:#56698a}
 .tcard .stat{background:#f1f6fd;border-color:#dde7f6}
 .tcard .stat small{color:#56698a}
 .tcard .stat b{color:#0c1f3f}
@@ -1974,11 +1983,13 @@ function squadHTML(){
   return head+'<div class="card" style="padding-top:4px">'+rows+'</div>';
 }
 function tableCard(k){
-  var t=leagueTable(k);
-  var rows=t.map(function(x,n){
-    return '<tr class="'+(x.id===S.me?"me":"")+(n<2?" zone":"")+(n>13?" down":"")+'"><td>'+(n+1)+'</td><td class="clubc"><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+esc(tname(x.id))+'</button></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+(x.r[5]-x.r[6])+'</td><td><b>'+x.r[0]+'</b></td></tr>';
+  var t=leagueTable(k),d=+k.split("-")[1],n=t.length,up=d>1,dn=d<5;
+  var rows=t.map(function(x,i){
+    var cls=(x.id===S.me?"me ":"")+(up&&i<2?"zone ":"")+(dn&&i>n-3?"down":"");
+    return '<tr class="'+cls+'"><td>'+(i+1)+'</td><td class="clubc"><span class="crest sm">'+crestSVG(T(x.id).cr,badgesOf(x.id))+'</span><button class="linkbtn" data-act="tprof" data-id="'+x.id+'">'+esc(tname(x.id))+'</button></td><td><b>'+x.r[0]+'</b></td><td>'+x.r[1]+'</td><td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+x.r[4]+'</td><td>'+x.r[5]+'</td><td>'+x.r[6]+'</td><td>'+(x.r[5]-x.r[6]>0?"+":"")+(x.r[5]-x.r[6])+'</td></tr>';
   }).join("");
-  return '<div class="card tcard"><h3>Classificação · '+esc(leagueName(k))+'</h3><div class="scroll"><table><thead><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  var leg=(up?'<div><span class="tl-up">▲</span><div><b>Sobe</b><small>1º e 2º colocados</small></div></div>':"")+(dn?'<div><span class="tl-dn">▼</span><div><b>Cai</b><small>Últimos 2 colocados</small></div></div>':"");
+  return '<div class="card tcard"><h3>Classificação · '+esc(leagueName(k))+'</h3><div class="scroll"><table><thead><tr><th>#</th><th>Clube</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(leg?'<div class="tleg">'+leg+'</div>':"")+'</div>';
 }
 function profileHTML(){
   var t=T(TP);
