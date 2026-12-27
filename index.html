@@ -221,7 +221,7 @@ body.prof-white .clubbar .who small,body.prof-white .clubbar .cash small{color:#
 .ms-ctl{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .ms-ctl .btn{width:100%}
 .hm{display:flex;flex-direction:column;gap:12px}
-.hm-hero{border-radius:18px;padding:12px 12px 14px;color:#fff;border:1px solid #2a4a8a;background:linear-gradient(to bottom,#0c1a3d 0%,#16306b 55%,#1f7a3d 100%)}
+.hm-hero{border-radius:18px;padding:12px 12px 14px;color:#fff;border:1px solid #2a4a8a;background:linear-gradient(to bottom,rgba(8,20,50,.55),rgba(8,20,50,.8)),url("assets/estadio.jpg") center/cover no-repeat,#0c1a3d}
 .hm-hero-top{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font:600 .8rem var(--display);letter-spacing:.04em}
 .hm-hero-top b{font:800 1.05rem var(--display);text-transform:uppercase;letter-spacing:.06em}
 .hm-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}
@@ -252,6 +252,37 @@ body.prof-white .clubbar .who small,body.prof-white .clubbar .cash small{color:#
 .hm-round b{font:800 1.6rem var(--display);display:block}
 .hm-round span{opacity:.8}
 .hm-auto .autobtn{width:100%}
+.hm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,#1b1b2b,#2a1420);border:1px solid #3a2a3a;color:#fff}
+.hm-brand b{font:800 1.3rem var(--display);letter-spacing:.04em}
+.hm-brand b em{font-style:normal;color:#e0352b}
+.hm-brand small{display:block;font:600 .6rem var(--display);letter-spacing:.3em;opacity:.8}
+.hm-club{display:flex;align-items:center;gap:8px;min-width:0}
+.hm-club b{font:800 1rem var(--display);text-transform:uppercase;display:block}
+.hm-club small{opacity:.75;font-size:.72rem}
+.hm-caixa{text-align:right}
+.hm-caixa small{display:block;opacity:.75;font-size:.72rem}
+.hm-caixa b{font:800 1rem var(--display);color:#3ddc84}
+
+/* tamanhos da tela Início */
+.hm-tm .crest{width:52px;height:52px}
+.hm-club .crest{width:34px;height:34px}
+.hm-tm b{font-size:.8rem;padding:2px 6px}
+.hm-x{font-size:1.1rem}
+.hm-hero{padding:10px 10px 12px}
+.hm-hero-top b{font-size:.9rem}
+.hm-hero .acompbtn.btn{padding:8px 10px;font-size:.85rem}
+.hm-fc b{font-size:1.25rem}
+.hm-stars{font-size:.8rem}
+.hm-tac{padding:8px 4px}
+.hm-tac b{font-size:.72rem}
+.hm-round b{font-size:1.2rem}
+.hm-news li{font-size:.82rem;padding:6px 0}
+.hm-grid,.hm-grid3{gap:10px}
+.hm{gap:10px}
+.hm-brand b{font-size:1.05rem}
+.hm-caixa b{font-size:.85rem}
+.hm-top{padding:8px 10px}
+
 .clock{text-align:center;font:700 1.1rem var(--display);letter-spacing:.1em;color:var(--accent)}
 .prog{height:4px;background:var(--line);border-radius:2px;margin:8px 0 10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--gold)}
@@ -1787,7 +1818,11 @@ function homeHTML(){
   var oppT=T(oppId),myT=T(S.me);
   var autoBox='<button class="autobtn" data-act="auto"><span>Automático: '+(AUTO?"ligado":"desligado")+'</span><i class="sw '+(AUTO?"on":"")+'"></i></button>'+
     (AUTO?'<p class="note" style="margin:6px 0 0">Joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'');
-  return '<div class="hm">'+
+  var myT0=T(S.me),sig=S.sigla?S.sigla+' · ':'';
+  var topband='<div class="hm-top"><div class="hm-brand"><b>MISTER <em>FC</em></b><small>FOOTBALL MANAGER</small></div>'+
+    '<div class="hm-club">'+crestSVG(myT0.cr,badgesOf(S.me))+'<div><b>'+esc(tname(S.me))+'</b><small>'+esc(sig)+'Fundado em '+(S.fund||'–')+'</small></div></div>'+
+    '<div class="hm-caixa"><small>Caixa</small><b>'+brl(S.money)+'</b></div></div>';
+  return topband+'<div class="hm">'+
     '<section class="hm-hero">'+
       '<div class="hm-hero-top"><b>Próxima partida</b><span>Rodada '+(S.round+1)+' de 30 · '+(home?"Em casa":"Fora de casa")+' · 21:00</span></div>'+
       '<div class="hm-vs"><div class="hm-tm">'+crestSVG(myT.cr,badgesOf(S.me))+'<b>'+esc(tname(S.me))+'</b></div>'+
