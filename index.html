@@ -682,8 +682,8 @@ var SHAPE_NAMES=["Clássico europeu","Circular","Pontudo","Retangular","Diamante
 function shapeD(i){i=(i|0)%30;if(i<0)i+=30;return SHAPE_D[i]}
 function crestImgSrc(n){return "assets/escudos/e"+("00"+n).slice(-3)+".webp"}
 function imgCrestHTML(cr,badges){
-  var st=starsHTML(badges||{}),f=cr.hue?" filter:hue-rotate("+cr.hue+"deg)":"";
-  return "<div style=\"position:relative;width:100%;height:100%\"><img src=\""+crestImgSrc(cr.img)+"\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:100%;object-fit:contain;display:block;"+f+"\">"+(st.svg?"<svg viewBox=\""+st.vb+"\" style=\"position:absolute;inset:0;width:100%;height:100%\" aria-hidden=\"true\">"+st.svg+"</svg>":"")+"</div>";
+  var st=starsHTML(badges||{}),vb=st.svg?st.vb:"0 0 60 60",f=cr.hue?"filter:hue-rotate("+cr.hue+"deg)":"";
+  return '<svg viewBox="'+vb+'" width="100%" height="100%" aria-hidden="true"><image href="'+crestImgSrc(cr.img)+'" x="0" y="0" width="60" height="60" preserveAspectRatio="xMidYMid meet" style="'+f+'"/>'+st.svg+'</svg>';
 }
 function imgGalleryHTML(cur){
   var hues=[["Original",0],["Verde",90],["Azul",165],["Roxo",240],["Vermelho",330]];
