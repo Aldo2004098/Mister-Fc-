@@ -220,6 +220,38 @@ body.prof-white .clubbar .who small,body.prof-white .clubbar .cash small{color:#
 .ev2.jg .tx{opacity:.7}
 .ms-ctl{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .ms-ctl .btn{width:100%}
+.hm{display:flex;flex-direction:column;gap:12px}
+.hm-hero{border-radius:18px;padding:12px 12px 14px;color:#fff;border:1px solid #2a4a8a;background:linear-gradient(to bottom,#0c1a3d 0%,#16306b 55%,#1f7a3d 100%)}
+.hm-hero-top{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font:600 .8rem var(--display);letter-spacing:.04em}
+.hm-hero-top b{font:800 1.05rem var(--display);text-transform:uppercase;letter-spacing:.06em}
+.hm-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}
+.hm-tm{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.hm-tm b{font:800 .95rem/1.1 var(--display);text-transform:uppercase;overflow-wrap:anywhere;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px}
+.hm-x{font:800 1.6rem var(--display);opacity:.9}
+.hm-hero .acompbtn.btn{background:#f5c518;color:#111;border:0;width:100%;font-weight:800}
+.hm-grid,.hm-grid3{display:grid;grid-template-columns:1fr;gap:12px}
+.hm-grid>*,.hm-grid3>*{margin:0;min-width:0}
+@media (min-width:760px){.hm-grid{grid-template-columns:1fr 1fr}.hm-grid3{grid-template-columns:1fr 1fr 1fr}}
+.hm-fc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px}
+.hm-fc small{display:block;opacity:.75;font-size:.8rem}
+.hm-fc b{font:800 1.8rem var(--display);display:block}
+.hm-stars{color:#f5c518;letter-spacing:.1em;font-size:.95rem}
+.hm-stars i{font-style:normal;opacity:.3}
+.hm-sep{width:1px;height:50px;background:var(--line)}
+.hm-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}
+.hm-bar i{display:block;height:100%;background:#2d7ef7}
+.hm-tacrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hm-tac{border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;padding:10px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer;min-width:0}
+.hm-tac b{font:700 .8rem var(--display);text-transform:uppercase}
+.hm-tac small{opacity:.7;font-size:.7rem;text-align:center}
+.hm-tac.on{border-color:#2d7ef7;box-shadow:0 0 0 1px #2d7ef7 inset}
+.hm-news{list-style:none;margin:0;padding:0}
+.hm-news li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.hm-news li:first-child{border-top:0}
+.hm-news small{opacity:.7;white-space:nowrap}
+.hm-round b{font:800 1.6rem var(--display);display:block}
+.hm-round span{opacity:.8}
+.hm-auto .autobtn{width:100%}
 .clock{text-align:center;font:700 1.1rem var(--display);letter-spacing:.1em;color:var(--accent)}
 .prog{height:4px;background:var(--line);border-radius:2px;margin:8px 0 10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--gold)}
@@ -1739,6 +1771,7 @@ function cmpHTML(rM,rO){
   function pct(v){return clamp((v-30)/60*100,6,100).toFixed(0)}
   return '<div class="card"><h3>Força do time</h3><div><small>Seu time: '+Math.round(rM.ovr)+'</small><div class="bar"><i style="width:'+pct(rM.ovr)+'%"></i></div></div><div><small>Adversário: '+Math.round(rO.ovr)+'</small><div class="bar op"><i style="width:'+pct(rO.ovr)+'%"></i></div></div></div>';
 }
+function stars(ovr){var n=Math.max(0,Math.min(5,Math.ceil(ovr/20)));return '<span class="hm-stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
 function homeHTML(){
   if(S.round>=30)return seasonEndHTML();
   var k=myKey(),m=S.mem[k],idx=m.indexOf(S.me),pair=SCHED[S.round].filter(function(p){return p[0]===idx||p[1]===idx})[0];
@@ -1748,20 +1781,40 @@ function homeHTML(){
   var warn=(xi.length<11||injIn)?'<p class="note bad">Há titulares lesionados ou faltando. Ajuste no Elenco, ou o sistema completa o time sozinho.</p>':'';
   var mine=(S.res[k]||[]).filter(function(r){return r[0]===S.me||r[1]===S.me});
   var last=mine.length?'<div class="card"><h3>Último jogo</h3><div class="fx me"><span>'+esc(tname(mine[0][0]))+'</span><b>'+mine[0][2]+' x '+mine[0][3]+'</b><span>'+esc(tname(mine[0][1]))+'</span></div></div>':'';
-  var tacBtns=["def","eq","atq"].map(function(x){return '<button data-act="tac" data-k="'+x+'" class="tacbtn '+(S.tac===x?"on":"")+'">'+TACN[x]+'</button>'}).join("");
+  var pct=Math.round(rM.ovr/Math.max(1,rM.ovr+rO.ovr)*100);
+  var moves=(S.log||[]).slice(0,3).map(function(x){return '<li><span>'+esc(x.txt)+'</span><small>Rodada '+x.r+'</small></li>'}).join("")||'<li><span>Nenhuma movimentação ainda.</span></li>';
+  var tacBtns=["def","eq","atq"].map(function(x){return '<button data-act="tac" data-k="'+x+'" class="hm-tac '+(S.tac===x?"on":"")+'"><b>'+TACN[x]+'</b><small>'+(x==="def"?"Fecha a defesa":x==="atq"?"Joga aberto":"Sem riscos extras")+'</small></button>'}).join("");
   var oppT=T(oppId),myT=T(S.me);
-  return '<div class="matchcard"><div class="mtag">Rodada '+(S.round+1)+' de 30 · '+(home?"Em casa":"Fora de casa")+' · 21:00</div>'+
-    '<div class="vs2"><div class="tt">'+crestSVG(myT.cr,badgesOf(S.me))+'<b>'+esc(tname(S.me))+'</b></div>'+
-    '<div class="x">X</div>'+
-    '<div class="tt">'+crestSVG(oppT.cr,badgesOf(oppId))+'<b>'+esc(tname(oppId))+'</b></div></div></div>'+
-    acompHTML()+cmpHTML(rM,rO)+
-    '<div class="card"><h3>Tática</h3><div class="tacrow">'+tacBtns+'</div>'+
-    '<p class="note" style="margin:6px 0 0">Titulares: '+xi.length+'/11 · Formação '+fStr(xi)+'. '+(S.tac==="def"?"Fecha a defesa, ataca menos.":S.tac==="atq"?"Joga aberto, arrisca atrás.":"Sem riscos extras.")+'</p>'+warn+'</div>'+
-    friendlyCardHTML()+cupCardHTML()+
-    '<p class="note">A rodada acontece sozinha às 21:00.</p>'+
-    '<button class="autobtn" data-act="auto"><span>Automático: '+(AUTO?"ligado":"desligado")+'</span><i class="sw '+(AUTO?"on":"")+'"></i></button>'+
-    (AUTO?'<p class="note" style="margin:6px 0 0">Automático joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'')+last;
+  var autoBox='<button class="autobtn" data-act="auto"><span>Automático: '+(AUTO?"ligado":"desligado")+'</span><i class="sw '+(AUTO?"on":"")+'"></i></button>'+
+    (AUTO?'<p class="note" style="margin:6px 0 0">Joga a copa às 09h e a liga às 21h, um dia por vez. A página precisa estar aberta. Para no fim da temporada.</p>':'');
+  return '<div class="hm">'+
+    '<section class="hm-hero">'+
+      '<div class="hm-hero-top"><b>Próxima partida</b><span>Rodada '+(S.round+1)+' de 30 · '+(home?"Em casa":"Fora de casa")+' · 21:00</span></div>'+
+      '<div class="hm-vs"><div class="hm-tm">'+crestSVG(myT.cr,badgesOf(S.me))+'<b>'+esc(tname(S.me))+'</b></div>'+
+      '<div class="hm-x">X</div>'+
+      '<div class="hm-tm">'+crestSVG(oppT.cr,badgesOf(oppId))+'<b>'+esc(tname(oppId))+'</b></div></div>'+
+      acompHTML()+
+    '</section>'+
+    '<div class="hm-grid">'+
+      '<section class="card hm-force"><h3>Força do time</h3>'+
+        '<div class="hm-fc"><div><small>Seu time</small><b>'+rM.ovr+'</b>'+stars(rM.ovr)+'</div><div class="hm-sep"></div><div><small>Adversário</small><b>'+rO.ovr+'</b>'+stars(rO.ovr)+'</div></div>'+
+        '<div class="hm-bar"><i style="width:'+pct+'%"></i></div></section>'+
+      '<section class="card"><h3>Tática</h3><div class="hm-tacrow">'+tacBtns+'</div>'+
+        '<p class="note" style="margin:8px 0 0">Titulares: '+xi.length+'/11 · Formação '+fStr(xi)+'.</p>'+warn+'</section>'+
+    '</div>'+
+    '<div class="hm-grid">'+
+      '<section class="card"><h3>Últimas movimentações</h3><ul class="hm-news">'+moves+'</ul></section>'+
+      friendlyCardHTML()+
+    '</div>'+
+    '<div class="hm-grid3">'+
+      '<section class="card hm-auto">'+autoBox+'</section>'+
+      (cupCardHTML()||'')+
+      '<section class="card hm-round"><h3>Rodada atual</h3><b>'+(S.round+1)+' de 30</b><span>21:00 · '+(home?"Em casa":"Fora de casa")+'</span></section>'+
+    '</div>'+
+    '<p class="note">A rodada acontece sozinha às 21:00.</p>'+last+
+  '</div>';
 }
+
 var ACOMP=false;
 function subsForNow(){
   if(!S.subs||S.subs.round!==S.round||!S.subs.list||!S.subs.list.length)return [];
