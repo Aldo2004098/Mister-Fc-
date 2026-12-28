@@ -1712,7 +1712,12 @@ function rankTier(l,c){
 function histKind(m){var t=String(m.tag||"");return m.kind||(t.indexOf("Amistoso")===0?"Amistoso":t.indexOf("Liga")===0?"Liga":"Copa")}
 function histCard(m){return '<div class="card"><div class="kv"><span>'+esc(m.tag)+'</span></div><div class="kv"><b>'+esc(m.hn)+" "+m.hg+" × "+m.ag+" "+esc(m.an)+'</b></div>'+(m.att!=null?'<p class="note">Público '+fmtN(m.att)+'</p>':"")+'</div>'}
 function newsItems(){
-  var my=tname(S.me),out=[{img:"assets/estadio.jpg",t:"Atualização 1.1",x:"26 de dezembro de 2026",body:[
+  var my=tname(S.me),out=[{img:"assets/estadio.jpg",t:"Atualização 1.2",x:"28 de dezembro de 2026",body:[
+    ["Tela Início",["Nova tela Início em painel, com banner do clube, infraestrutura, uniformes, elenco e jogos recentes.","Os uniformes usam as cores do seu clube."]],
+    ["Estádio e patrocínio",["Agora você pode dar nome ao seu estádio no editor do clube.","Patrocínios disponíveis: Silva, Lava jato, Amazônia e Loja Mister. Você pode ter um por vez, e o valor entra no caixa a cada temporada."]],
+    ["Escudos",["576 desenhos de escudo para os times e para o seu clube, com opção de ajuste de cor."]],
+    ["Classificação",["Tabela nova, com zonas coloridas, colunas de gols pró e contra e legenda de subida e queda."]]
+  ]},{img:"assets/estadio.jpg",t:"Atualização 1.1",x:"26 de dezembro de 2026",body:[
     ["Ligas e temporada",["As ligas do Brasil, da Argentina, do Uruguai, do Chile e da Europa agora são compartilhadas entre os jogadores.","A nova temporada começa em 1º de janeiro de 2027."]],
     ["Partidas",["Nova tela de partida, com resumo tático, posse de bola, eventos importantes e detalhes do jogo (finalizações, faltas e cartões).","Lances mais completos durante o jogo, incluindo disputas no meio-campo e faltas.","Novo botão “Acompanhar partida”: agende até 5 substituições nas partidas de liga.","Nova aba de Partidas com o histórico dos últimos amistosos e das partidas de liga e copa."]],
     ["Contratações",["Jogadores livres agora cobram só o salário por rodada, sem valor de transferência."]],
