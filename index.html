@@ -137,6 +137,21 @@ tr.down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .idp-badge svg{width:46px;height:46px}
 .idp-st{color:#d7a817;letter-spacing:1px}
 .idp-st i{color:#bbb;font-style:normal}
+.dash{display:flex;flex-direction:column;gap:14px}
+.dash-banner{display:flex;gap:16px;align-items:center;color:#fff;background:linear-gradient(to right,rgba(8,20,50,.92),rgba(8,20,50,.55)),url("assets/estadio.jpg") center/cover no-repeat}
+.dash-crest svg{width:84px;height:84px}
+.dash-info h2{margin:0 0 6px}
+.dash-info div{font-size:.95rem;margin:2px 0}
+.dash-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.dash-grid{grid-template-columns:1fr 1fr}}
+.dash-infra{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.dash-infra img{width:42%;border-radius:10px;object-fit:cover;aspect-ratio:4/3}
+.dash-infra>div{flex:1;min-width:0}
+.dash-kits{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+.dash-kits .idp-jersey{transform:scale(.7);transform-origin:top center;height:175px}
+.dash-tab{width:100%;border-collapse:collapse;font-size:.9rem}
+.dash-tab td,.dash-tab th{padding:4px 6px;border-bottom:1px solid #2a3a5a;text-align:left}
+.dash-game{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #2a3a5a;font-size:.9rem}
 .tcard{background:#ffffff;color:#0c1f3f}
 .tcard h3{color:#0c1f3f}
 .tcard th{color:#56698a}
@@ -1903,21 +1918,29 @@ function cmpHTML(rM,rO){
   return '<div class="card"><h3>Força do time</h3><div><small>Seu time: '+Math.round(rM.ovr)+'</small><div class="bar"><i style="width:'+pct(rM.ovr)+'%"></i></div></div><div><small>Adversário: '+Math.round(rO.ovr)+'</small><div class="bar op"><i style="width:'+pct(rO.ovr)+'%"></i></div></div></div>';
 }
 function stars(ovr){var n=Math.max(0,Math.min(5,Math.ceil(ovr/20)));return '<span class="hm-stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
+function kitHTML(t,v){
+  var c1=(t.cr&&t.cr.c1)||"#1d4ed8",c2=(t.cr&&t.cr.c2)||"#dc2626";
+  var body=v===1?"linear-gradient(to bottom,"+c1+" 0 31%,"+c2+" 31% 56%,"+c1+" 56% 79%,"+c2+" 79%)":"linear-gradient(to bottom,#f5f5f5 0 40%,"+c1+" 40% 60%,#f5f5f5 60%)";
+  var slv=v===1?c2:c1;
+  return "<div class=\"idp-jersey\"><div class=\"idp-sl l\" style=\"background:"+slv+"\"></div><div class=\"idp-sl r\" style=\"background:"+slv+"\"></div><div class=\"idp-body\" style=\"background:"+body+"\"></div><div class=\"idp-col\"></div><div class=\"idp-badge\">"+crestSVG(t.cr,badgesOf(t.id))+"</div></div>";
+}
 function identityBlockHTML(){
-  var t=T(S.me);
-  function starsOf(k){var n=Math.round(lvl(k)/MAXL[k]*4);return "<span class=\"idp-st\">"+"★".repeat(n)+"<i>"+"★".repeat(4-n)+"</i></span>"}
-  return "<div class=\"card\"><h3>Identidade</h3>"+
-    "<div class=\"kv\"><span><b>Nome</b></span><span>"+esc(tname(S.me))+"</span></div>"+
-    "<div class=\"kv\"><span><b>Torcedores</b></span><span>"+fmtN(torcidaOf(S.me))+"</span></div>"+
-    "<div class=\"kv\"><span><b>Patrocínio</b></span><span>"+(S.spon&&sponOf(S.spon.id)?esc(sponOf(S.spon.id).name)+" ("+S.spon.left+" temp.)":"Nenhum")+"</span></div></div>"+sponPayHTML()+
-    "<div class=\"card\"><h3>Infraestrutura</h3>"+
-    "<div class=\"kv\"><span><b>Nome do estádio</b></span><span>"+esc(S.stad||("Estádio de "+tname(S.me)))+"</span></div>"+
-    "<div class=\"kv\"><span><b>Capacidade</b></span><span>"+fmtN(capacity())+"</span></div>"+
-    "<div class=\"kv\"><span><b>Ingresso</b></span><span>"+brl(ticketPrice())+"</span></div>"+
-    "<div class=\"kv\"><span><b>Centro de Formação</b></span>"+starsOf("base")+"</div>"+
-    "<div class=\"kv\"><span><b>Centro de Fisioterapia</b></span>"+starsOf("fisio")+"</div>"+
-    "<div class=\"kv\"><span><b>Centro de Treinamento</b></span>"+starsOf("centro")+"</div></div>"+
-    "<div class=\"card\"><h3>Uniforme 1</h3><div class=\"idp-wrap\"><div class=\"idp-jersey\"><div class=\"idp-sl l\"></div><div class=\"idp-sl r\"></div><div class=\"idp-body\"></div><div class=\"idp-col\"></div><div class=\"idp-badge\">"+crestSVG(t.cr,badgesOf(S.me))+"</div></div></div></div>";
+  var t=T(S.me),k=myKey();
+  function starsOf(key){var n=Math.round(lvl(key)/MAXL[key]*5);return "<span class=\"idp-st\">"+"★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i></span>"}
+  var top5=myPlayers().slice().sort(function(a,b){return b.ovr-a.ovr}).slice(0,5);
+  var elenco=top5.map(function(p,i){return "<tr><td>"+(i+1)+"</td><td>"+esc(p.name)+"</td><td>"+esc(p.pos)+"</td><td><b>"+p.ovr+"</b></td></tr>"}).join("");
+  var recentes=(S.mhist||[]).slice(-3).reverse().map(function(m){return "<div class=\"dash-game\"><span>"+esc(m.hn)+"</span><b>"+m.hg+" - "+m.ag+"</b><span>"+esc(m.an)+"</span></div>"}).join("")||"<p class=\"note\">Nenhuma partida ainda.</p>";
+  return "<section class=\"dash\">"+
+    "<div class=\"card dash-banner\"><div class=\"dash-crest\">"+crestSVG(t.cr,badgesOf(S.me))+"</div><div class=\"dash-info\"><h2>"+esc(tname(S.me))+"</h2>"+
+    "<div><b>Presidente:</b> "+esc(S.pres||"não informado")+"</div><div><b>Torcedores:</b> "+fmtN(torcidaOf(S.me))+"</div><div><b>Patrocínio:</b> "+(S.spon&&sponOf(S.spon.id)?esc(sponOf(S.spon.id).name):"Nenhum")+"</div></div></div>"+
+    "<div class=\"dash-grid\">"+
+    "<div class=\"card\"><h3>Infraestrutura</h3><div class=\"dash-infra\"><img src=\"assets/estadio.jpg\" alt=\"\"><div><div class=\"kv\"><span><b>Estádio</b></span><span>"+esc(S.stad||("Estádio de "+tname(S.me)))+"</span></div><div class=\"kv\"><span><b>Capacidade</b></span><span>"+fmtN(capacity())+"</span></div><div class=\"kv\"><span><b>Ingresso</b></span><span>"+brl(ticketPrice())+"</span></div></div></div>"+
+    "<div class=\"kv\"><span><b>Centro de Formação</b></span>"+starsOf("base")+"</div><div class=\"kv\"><span><b>Centro de Fisioterapia</b></span>"+starsOf("fisio")+"</div><div class=\"kv\"><span><b>Centro de Treinamento</b></span>"+starsOf("centro")+"</div></div>"+
+    "<div class=\"card\"><h3>Uniformes</h3><div class=\"dash-kits\"><div><p class=\"note\">Uniforme 1</p>"+kitHTML(t,1)+"</div><div><p class=\"note\">Uniforme 2</p>"+kitHTML(t,2)+"</div></div></div>"+
+    "<div class=\"card\"><h3>Elenco</h3><table class=\"dash-tab\"><thead><tr><th>#</th><th>Nome</th><th>Pos.</th><th>GER</th></tr></thead><tbody>"+elenco+"</tbody></table></div>"+
+    "<div class=\"card\"><h3>Competições</h3><div class=\"kv\"><span><b>"+esc(leagueName(k).replace("Liga ",""))+"</b></span></div><div class=\"kv\"><span><b>Copa Nacional</b></span></div></div>"+
+    "<div class=\"card\"><h3>Jogos recentes</h3>"+recentes+"</div>"+
+    "</div>"+sponPayHTML()+"</section>";
 }
 function homeHTML(){return identityBlockHTML()+homeHTMLBase()}
 function homeHTMLBase(){
