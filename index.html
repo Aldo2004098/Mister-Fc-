@@ -126,6 +126,17 @@ tr.down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .imgbtn{padding:3px;border-radius:8px;background:rgba(0,0,0,.18);border:2px solid transparent;cursor:pointer}
 .imgbtn.on{border-color:var(--accent)}
 .imgbtn img{width:100%;height:auto;display:block}
+.idp-wrap{display:flex;justify-content:center;padding:4px 0 8px}
+.idp-jersey{position:relative;width:270px;height:250px}
+.idp-body{position:absolute;left:28px;top:12px;width:214px;height:236px;border:2px solid #111;background:linear-gradient(to bottom,#071ee8 0 31%,#f00012 31% 56%,#071ee8 56% 79%,#f00012 79%)}
+.idp-sl{position:absolute;top:12px;width:58px;height:125px;background:#f00012;border:2px solid #111}
+.idp-sl.l{left:-26px;border-radius:50% 0 0 10px}
+.idp-sl.r{right:-26px;border-radius:0 50% 10px 0}
+.idp-col{position:absolute;z-index:2;top:5px;left:91px;width:88px;height:28px;border:6px solid #e00012;border-radius:50%;background:#ddd}
+.idp-badge{position:absolute;right:18px;top:110px;width:58px;height:58px;border:3px solid white;border-radius:50%;background:#f00012;box-shadow:0 0 0 2px #1428e8;display:grid;place-items:center;overflow:hidden}
+.idp-badge svg{width:46px;height:46px}
+.idp-st{color:#d7a817;letter-spacing:1px}
+.idp-st i{color:#bbb;font-style:normal}
 .tcard{background:#ffffff;color:#0c1f3f}
 .tcard h3{color:#0c1f3f}
 .tcard th{color:#56698a}
@@ -1507,8 +1518,15 @@ function mountStadium(){
 }
 
 /* ---------- nova temporada ---------- */
+var SPONSORS=[{id:"silva",name:"Silva",v:5000000,t:5},{id:"lavajato",name:"Lava jato",v:3500000,t:2},{id:"amazonia",name:"Amazônia",v:4000000,t:5},{id:"loja",name:"Loja Mister",v:8000000,t:5}];
+function sponOf(id){return SPONSORS.find(function(o){return o.id===id})}
+function sponPayHTML(){var cur=S.spon?sponOf(S.spon.id):null;
+  var rows=SPONSORS.map(function(o){var disabled=!!S.spon;return "<div class=\"kv\"><span><b>"+esc(o.name)+"</b><br><small>"+brl(o.v)+" por temporada · "+o.t+" temporada(s)</small></span><span class=\"rowx\" style=\"justify-content:flex-end\">"+(disabled?"<small>Indisponível</small>":"<button class=\"mini\" data-act=\"spon\" data-id=\""+o.id+"\">Assinar</button>")+"</span></div>"}).join("");
+  return "<div class=\"card\"><h3>Patrocínio</h3>"+(cur?"<p class=\"note\">Contrato ativo: <b>"+esc(cur.name)+"</b>, "+brl(cur.v)+" por temporada, faltam "+S.spon.left+" temporada(s). Outro patrocínio só depois do fim deste.</p>":"<p class=\"note\">Você pode assinar um patrocínio por vez.</p>")+rows+"</div>";
+}
 function newSeason(){
   recordChampions();
+  if(S.spon){var sp=sponOf(S.spon.id);if(sp){S.money+=sp.v;addLog("Patrocínio: "+sp.name,sp.v);S.spon.left--;if(S.spon.left<=0){addLog("Patrocínio encerrado: "+sp.name,0);S.spon=null}}}
   reorganize();
   resetTables();
   S.rt.forEach(function(v,id){S.rt[id]=clamp(v+rnd(-2,2),30,95)});
@@ -1885,7 +1903,24 @@ function cmpHTML(rM,rO){
   return '<div class="card"><h3>Força do time</h3><div><small>Seu time: '+Math.round(rM.ovr)+'</small><div class="bar"><i style="width:'+pct(rM.ovr)+'%"></i></div></div><div><small>Adversário: '+Math.round(rO.ovr)+'</small><div class="bar op"><i style="width:'+pct(rO.ovr)+'%"></i></div></div></div>';
 }
 function stars(ovr){var n=Math.max(0,Math.min(5,Math.ceil(ovr/20)));return '<span class="hm-stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
-function homeHTML(){
+function identityBlockHTML(){
+  var t=T(S.me);
+  function starsOf(k){var n=Math.round(lvl(k)/MAXL[k]*4);return "<span class=\"idp-st\">"+"★".repeat(n)+"<i>"+"★".repeat(4-n)+"</i></span>"}
+  return "<div class=\"card\"><h3>Identidade</h3>"+
+    "<div class=\"kv\"><span><b>Nome</b></span><span>"+esc(tname(S.me))+"</span></div>"+
+    "<div class=\"kv\"><span><b>Torcedores</b></span><span>"+fmtN(torcidaOf(S.me))+"</span></div>"+
+    "<div class=\"kv\"><span><b>Patrocínio</b></span><span>"+(S.spon&&sponOf(S.spon.id)?esc(sponOf(S.spon.id).name)+" ("+S.spon.left+" temp.)":"Nenhum")+"</span></div></div>"+sponPayHTML()+
+    "<div class=\"card\"><h3>Infraestrutura</h3>"+
+    "<div class=\"kv\"><span><b>Nome do estádio</b></span><span>"+esc(S.stad||("Estádio de "+tname(S.me)))+"</span></div>"+
+    "<div class=\"kv\"><span><b>Capacidade</b></span><span>"+fmtN(capacity())+"</span></div>"+
+    "<div class=\"kv\"><span><b>Ingresso</b></span><span>"+brl(ticketPrice())+"</span></div>"+
+    "<div class=\"kv\"><span><b>Centro de Formação</b></span>"+starsOf("base")+"</div>"+
+    "<div class=\"kv\"><span><b>Centro de Fisioterapia</b></span>"+starsOf("fisio")+"</div>"+
+    "<div class=\"kv\"><span><b>Centro de Treinamento</b></span>"+starsOf("centro")+"</div></div>"+
+    "<div class=\"card\"><h3>Uniforme 1</h3><div class=\"idp-wrap\"><div class=\"idp-jersey\"><div class=\"idp-sl l\"></div><div class=\"idp-sl r\"></div><div class=\"idp-body\"></div><div class=\"idp-col\"></div><div class=\"idp-badge\">"+crestSVG(t.cr,badgesOf(S.me))+"</div></div></div></div>";
+}
+function homeHTML(){return identityBlockHTML()+homeHTMLBase()}
+function homeHTMLBase(){
   if(S.round>=30)return seasonEndHTML();
   var k=myKey(),m=S.mem[k],idx=m.indexOf(S.me),pair=SCHED[S.round].filter(function(p){return p[0]===idx||p[1]===idx})[0];
   var home=pair[0]===idx,oppId=m[home?pair[1]:pair[0]];
@@ -2177,6 +2212,7 @@ function clubEditHTML(){
   return '<div class="card"><h3>Seu clube</h3><div class="field"><label for="cname"><small>Nome do clube</small></label><input id="cname" maxlength="26" value="'+esc(nameVal)+'"></div>'+
     '<div class="field"><label for="pres"><small>Nome do presidente</small></label><input id="pres" maxlength="30" value="'+esc(S.pres||"")+'"></div>'+
     '<div class="field"><label for="csig"><small>Sigla (até 4 letras)</small></label><input id="csig" maxlength="4" value="'+esc(S.sigla||"")+'"></div>'+
+    '<div class="field"><label for="cstad"><small>Nome do estádio</small></label><input id="cstad" maxlength="40" value="'+esc(S.stad||("Estádio de "+tname(S.me)))+'"></div>'+
     '<div class="field"><label for="cfund"><small>Ano de fundação</small></label><input id="cfund" type="number" min="1800" max="2100" value="'+(S.fund||2025)+'"></div>'+
     '<div class="crestprev">'+crestSVG(cur,badgesOf(S.me))+'</div>'+imgGalleryHTML(cur)+
     '<div class="shgrid"><div class="card full"><h3>Formato do escudo · 30 modelos</h3>'+shapeGalleryHTML(cur)+'</div>'+
@@ -2264,6 +2300,7 @@ function act(a,el){
     S.name=nm;S.crest=crestFromClub(T(S.me).cr);publishCrest();
     var sg=$("#csig");if(sg)S.sigla=sg.value.trim().toUpperCase().slice(0,4);
     var fd=$("#cfund");if(fd&&+fd.value)S.fund=+fd.value;
+    var sd=$("#cstad");if(sd&&sd.value.trim())S.stad=sd.value.trim().slice(0,40);
     var pv=$("#pres");if(pv)S.pres=pv.value.trim().slice(0,30);
     CLUB={name:null,sh:null,ly:null,em:null,c1:null,c2:null,c3:null,img:null,hue:null};save();render();toast("Clube atualizado.");return;
   }
@@ -2295,6 +2332,7 @@ function act(a,el){
   if(a==="play"){playRound();return}
   if(a==="playcup"){playRound("cup");return}
   if(a==="newseason"){newSeason();return}
+  if(a==="spon"){var so=sponOf(el.getAttribute("data-id"));if(!so){return}if(S.spon){toast("Você já tem um patrocínio ativo.");return}S.spon={id:so.id,left:so.t};addLog("Novo patrocínio: "+so.name,0);toast("Patrocínio assinado: "+so.name+".");save();render();return}
   if(a==="form"){S.form=el.getAttribute("data-f").split("-").map(Number);autoXI();save();render();return}
   if(a==="auto"){autoXI();save();render();toast("Melhor time escalado.");return}
   if(a==="toggle"){
