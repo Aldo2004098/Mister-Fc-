@@ -1,0 +1,38 @@
+name: Gerar APK da Floresta Sombria
+
+on:
+  push:
+    paths:
+      - 'floresta-sombria/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Criar chave de depuração
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Importar recursos e exportar APK
+        run: |
+          mkdir -p build
+          godot --headless --path floresta-sombria --import || true
+          godot --headless --path floresta-sombria --export-debug "Android" "$GITHUB_WORKSPACE/build/floresta-sombria.apk"
+
+      - name: Guardar o APK para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: floresta-sombria-apk
+          path: build/floresta-sombria.apk
+          if-no-files-found: error
