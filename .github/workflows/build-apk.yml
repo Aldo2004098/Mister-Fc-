@@ -51,25 +51,12 @@ jobs:
           SETTINGS
           cat "$HOME/.config/godot/editor_settings-4.3.tres"
 
-      - name: Criar chave de depuração
-        run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
-            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
       - name: Importar recursos e exportar APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export PATH="$SDK/platform-tools:$PATH"
           adb start-server || true
-          sed -i "s|keystore/debug=\"\"|keystore/debug=\"$GITHUB_WORKSPACE/debug.keystore\"|" floresta-sombria/export_presets.cfg
-          sed -i 's|keystore/debug_user=""|keystore/debug_user="androiddebugkey"|' floresta-sombria/export_presets.cfg
-          sed -i 's|keystore/debug_password=""|keystore/debug_password="android"|' floresta-sombria/export_presets.cfg
           godot --headless --verbose --path floresta-sombria --import || true
           godot --headless --verbose --path floresta-sombria --export-debug "Android" "$GITHUB_WORKSPACE/build/floresta-sombria.apk"
 
