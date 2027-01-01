@@ -10,8 +10,6 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    env:
-      GODOT_VERSION: "4.3-stable"
     steps:
       - uses: actions/checkout@v4
 
@@ -23,23 +21,12 @@ jobs:
       - name: Instalar Android build-tools 33.0.2 e platform-tools
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "SDK em: $SDK"
           SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "build-tools;33.0.2" "platform-tools"
-          ls "$SDK/build-tools"
-          ls "$SDK/platform-tools" | head
 
-      - name: Instalar Godot e modelos de exportação
+      - name: Configurar caminhos do Android no Godot
         run: |
-          cd /tmp
-          curl -L -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          unzip -o godot.zip
-          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
-          curl -L -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          mkdir -p tpl && unzip -o -q templates.tpz -d tpl
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          mv tpl/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<SETTINGS
@@ -49,16 +36,17 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$SDK"
           SETTINGS
-          cat "$HOME/.config/godot/editor_settings-4.3.tres"
 
-      - name: Importar recursos e exportar APK
-        run: |
-          mkdir -p build
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export PATH="$SDK/platform-tools:$PATH"
-          adb start-server || true
-          godot --headless --verbose --path floresta-sombria --import || true
-          godot --headless --verbose --path floresta-sombria --export-debug "Android" "$GITHUB_WORKSPACE/build/floresta-sombria.apk"
+      - name: Exportar APK com Godot 4.3
+        id: export
+        uses: firebelley/godot-export@v6.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: ./floresta-sombria
+          archive_output: false
+          export_preset_name: Android
+          cache: true
 
       - name: Guardar o APK para baixar
         uses: actions/upload-artifact@v4
